@@ -31,9 +31,12 @@ scene.add(satellit)
 
 let omega = [0.02, 1.5, 0]
 let dt = 1 / 60
-function animate(){
+let k_brake = 0.02
+let k_spring = 0.05
 
-  let d_omega = calc_euler(omega, j, [0, 0, 0])
+function animate(){
+  let M = calc_torque(omega, [0, 0, 0], k_spring, k_brake)
+  let d_omega = calc_euler(omega, j, M)
   satellit.rotateX(omega[0] * dt)
   satellit.rotateY(omega[1] * dt)
   satellit.rotateZ(omega[2] * dt)
