@@ -58,12 +58,16 @@ function pressBrakes(){
   brakeOn = !brakeOn
 }
 
-let dt = 1 / 60
+let lastTime = 0
 let k_brake = 0.1
 let k_spring = 0.05
 const target = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2)
 
-function animate(){
+function animate(time){
+  let dt = (time - lastTime) / 1000
+  console.log(dt)
+  dt = Math.min(dt, 0.05)
+  lastTime = time
   let M
   if(brakeOn){
     let error = calc_error(satellit.quaternion, target)
