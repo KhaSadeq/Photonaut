@@ -29,3 +29,17 @@ export function calc_torque(omega, error, k_spring, k_brake){
     const M = [mx, my, mz]
     return M
 }
+
+export function calc_error(q, q_target){
+    let q_t = q.clone().invert()
+    let miss = q_t.multiply(q_target)
+    if(miss.w < 0){
+        miss.x = miss.x * -1
+        miss.y = miss.y * -1
+        miss.z = miss.z * -1
+    }
+    miss.x = miss.x * 2
+    miss.y = miss.y * 2
+    miss.z = miss.z * 2
+    return [miss.x, miss.y, miss.z]
+}

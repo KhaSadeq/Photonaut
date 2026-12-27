@@ -1,10 +1,9 @@
 import * as THREE from 'three'
-import {j, calc_euler, calc_torque} from './physics.js'
-console.log(THREE.REVISION)
+import {j, calc_euler, calc_torque, calc_error} from './physics.js'
 
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000)
-const renderer = new THREE.WebGLRenderer()
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000)
+const renderer = new THREE.WebGLRenderer({antialias: true})
 
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
@@ -60,13 +59,15 @@ function pressBrakes(){
 }
 
 let dt = 1 / 60
-let k_brake = 0.02
+let k_brake = 0.1
 let k_spring = 0.05
+const target = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2)
 
 function animate(){
   let M
   if(brakeOn){
-    M = calc_torque(omega, [0, 0, 0], k_spring, k_brake)
+    let error = calc_error(satellit.quaternion, target)
+    M = calc_torque(omega, error, k_spring, k_brake)
   } else
   {
     M = [0, 0, 0]
