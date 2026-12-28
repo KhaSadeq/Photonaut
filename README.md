@@ -34,3 +34,7 @@ python satellit.py
 ## Next steps
 
 A 3D version in the browser with planets and live controls.
+
+## credits
+Earth texture by [Solar System Scope](https://www.solarsystemscope.com/textures/),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
