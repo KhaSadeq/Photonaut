@@ -56,7 +56,7 @@ In every time step, the simulation:
 
 - [x] v0.1 Attitude control
 - [x] v0.2 Orbit
-- [ ] v0.3 New satellite design, panels that follow the sun
+- [ ] v0.3 Project restructure, new satellite design, panels that follow the sun
 - [ ] v0.4 Real star catalog, axial tilt, sun position by date, clouds and atmosphere
 - [ ] v0.5 Moon and planets
 - [ ] v1.0 Earth's shadow, drag, reaction wheels, sensor noise
