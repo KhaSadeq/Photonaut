@@ -10,7 +10,6 @@ const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000)
 const renderer = new THREE.WebGLRenderer({antialias: true})
 const SCALE = 2 / 6.371e6
-
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
@@ -21,7 +20,6 @@ orbitControls.maxDistance = 20
 
 // Celestial bodies
 const earth = createEarth()
-
 const sun = new THREE.DirectionalLight('white', 3)
 sun.position.set(5, 0, 2)
 const ambienLight = new THREE.AmbientLight('white', 0.1)
@@ -29,8 +27,6 @@ const stars = createStars()
 const satellite = createSatellite()
 
 scene.add(stars, earth, sun, ambienLight, satellite)
-
-
 
 let omega = [0.02, 1.5, 0]
 function onKey(event) {
@@ -86,15 +82,19 @@ const pointsSurface = new THREE.LineBasicMaterial({color: '#5588aa'})
 const orbitLineFromPoints = new THREE.LineLoop(pointsForm, pointsSurface)
 scene.add(orbitLineFromPoints)
 
-
 function animate(time){
+
   let dt = (time - lastTime) / 1000
   dt = Math.min(dt, 0.05)
   let next = step_orbit(r, v, dt * timeScale)
   r = next[0]
   v = next[1]
   satellite.position.set(r[0] * SCALE, r[1] * SCALE, r[2] * SCALE)
-  let target = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), satellite.position.clone().negate().normalize())
+  const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
+  const zAxis = satellite.position.clone().normalize()
+  const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis)
+  let target = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis))
+  
   lastTime = time
   let M
 
@@ -122,6 +122,5 @@ function animate(time){
 }
 
 window.addEventListener('keydown', onKey)
-
 renderer.setAnimationLoop(animate)
 
