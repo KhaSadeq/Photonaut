@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import {j, calc_euler, calc_torque, calc_error} from './physics.js'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000)
@@ -9,6 +10,9 @@ scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
 camera.position.z = 1.5
+const orbitControls = new OrbitControls(camera, renderer.domElement)
+orbitControls.minDistance = 0.6
+orbitControls.maxDistance = 2.5
 
 // Celestial bodies
 const earthForm = new THREE.SphereGeometry(2, 64, 64)
@@ -16,24 +20,25 @@ const earthTexture = new THREE.TextureLoader().load('earth.jpg')
 earthTexture.colorSpace = THREE.SRGBColorSpace
 const earthSurface = new THREE.MeshStandardMaterial({map: earthTexture})
 const earth = new THREE.Mesh(earthForm, earthSurface)
-
 earth.position.set(-2, -1, -4)
 
 const sun = new THREE.DirectionalLight('white', 3)
 sun.position.set(5, 0, 2)
+const ambienLight = new THREE.AmbientLight('white', 0.04)
 
 const starForm = new THREE.SphereGeometry(0.05, 6, 6)
 const starSurface = new THREE.MeshBasicMaterial({color: 'white'})
 for (let i = 0; i < 1000; i++){
   const star = new THREE.Mesh(starForm, starSurface)
-  star.position.set(Math.random() * 120 -60, Math.random() * 120 -60, Math.random() * 50 -80,)
+  star.position.randomDirection().multiplyScalar(60)
   scene.add(star)
 }
 
 scene.add(earth)
 scene.add(sun)
+scene.add(ambienLight)
 
-// Saellit
+// Satellit
 const satellitForm = new THREE.BoxGeometry(0.1, 0.2, 0.3)
 const satellitSurface = new THREE.MeshStandardMaterial({color: 'silver'})
 const satellit = new THREE.Mesh(satellitForm, satellitSurface)
