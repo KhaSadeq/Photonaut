@@ -1,18 +1,20 @@
 import * as THREE from 'three'
 import {j, calc_euler, calc_torque, calc_error} from './physics.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { step_orbit, calc_orbit_rate} from './orbit.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000)
 const renderer = new THREE.WebGLRenderer({antialias: true})
+const SCALE = 2 / 6.371e6
 
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
-camera.position.z = 1.5
+camera.position.z = 6
 const orbitControls = new OrbitControls(camera, renderer.domElement)
-orbitControls.minDistance = 0.6
-orbitControls.maxDistance = 2.5
+orbitControls.minDistance = 2.5
+orbitControls.maxDistance = 20
 
 // Celestial bodies
 const earthForm = new THREE.SphereGeometry(2, 64, 64)
@@ -20,7 +22,7 @@ const earthTexture = new THREE.TextureLoader().load('earth.jpg')
 earthTexture.colorSpace = THREE.SRGBColorSpace
 const earthSurface = new THREE.MeshStandardMaterial({map: earthTexture})
 const earth = new THREE.Mesh(earthForm, earthSurface)
-earth.position.set(-2, -1, -4)
+earth.position.set(0, 0, 0)
 
 const sun = new THREE.DirectionalLight('white', 3)
 sun.position.set(5, 0, 2)
@@ -39,9 +41,10 @@ scene.add(sun)
 scene.add(ambienLight)
 
 // Satellit
-const satellitForm = new THREE.BoxGeometry(0.1, 0.2, 0.3)
-const satellitSurface = new THREE.MeshStandardMaterial({color: 'whitesmoke', metalness: 0, roughness: 0.8})
-const satellit = new THREE.Mesh(satellitForm, satellitSurface)
+const satelliteForm = new THREE.BoxGeometry(0.1, 0.2, 0.3)
+const satelliteSurface = new THREE.MeshStandardMaterial({color: 'whitesmoke', metalness: 0, roughness: 0.8})
+const satellite = new THREE.Mesh(satelliteForm, satelliteSurface)
+satellite.scale.setScalar(0.25)
 const panelForm = new THREE.BoxGeometry(0.1, 0.3, 0.005)
 const panelSurface = new THREE.MeshStandardMaterial({color: '#2a2d33', metalness: 0, roughness: 0.9})
 const panelLeft = new THREE.Mesh(panelForm, panelSurface)
@@ -71,11 +74,11 @@ const accentSurface = new THREE.MeshStandardMaterial({color: 'orangered'})
 const accent = new THREE.Mesh(accentForm, accentSurface)
 accent.position.set(0, 0, 0.1)
 
-satellit.add(accent)
-satellit.add(panelLeft)
-satellit.add(panelRight)
-satellit.add(antenna)
-scene.add(satellit)
+satellite.add(accent)
+satellite.add(panelLeft)
+satellite.add(panelRight)
+satellite.add(antenna)
+scene.add(satellite)
 
 
 let omega = [0.02, 1.5, 0]
@@ -111,28 +114,44 @@ function pressBrakes(){
 let lastTime = 0
 let k_brake = 0.1
 let k_spring = 0.05
-const target = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), earth.position.clone().normalize())
+let r = [6.771e6, 0, 0]
+let v = [0, 0, -7672.6]
+let timeScale = 100
 
 function animate(time){
   let dt = (time - lastTime) / 1000
   dt = Math.min(dt, 0.05)
+  let next = step_orbit(r, v, dt * timeScale)
+  r = next[0]
+  v = next[1]
+  satellite.position.set(r[0] * SCALE, r[1] * SCALE, r[2] * SCALE)
+  let target = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), satellite.position.clone().negate().normalize())
+
+
   lastTime = time
   let M
+
   if(brakeOn){
-    let error = calc_error(satellit.quaternion, target)
-    M = calc_torque(omega, error, k_spring, k_brake)
+    let rate = calc_orbit_rate(r, v)
+    let orbit_rate = new THREE.Vector3(rate[0], rate[1], rate[2]).multiplyScalar(timeScale).applyQuaternion(satellite.quaternion.clone().invert())
+    let diffX = omega[0] - orbit_rate.x
+    let diffY = omega[1] - orbit_rate.y
+    let diffZ = omega[2] - orbit_rate.z
+    let error = calc_error(satellite.quaternion, target)
+    M = calc_torque([diffX, diffY, diffZ], error, k_spring, k_brake)
   } else
   {
     M = [0, 0, 0]
   }
   let d_omega = calc_euler(omega, j, M)
-  satellit.rotateX(omega[0] * dt)
-  satellit.rotateY(omega[1] * dt)
-  satellit.rotateZ(omega[2] * dt)
+  satellite.rotateX(omega[0] * dt)
+  satellite.rotateY(omega[1] * dt)
+  satellite.rotateZ(omega[2] * dt)
   omega = [omega[0] + d_omega[0] * dt, omega[1] + d_omega[1] * dt, omega[2] + d_omega[2] * dt]
 
   earth.rotateY(0.02 * dt)
   renderer.render(scene, camera)
+
 }
 
 window.addEventListener('keydown', onKey)
