@@ -11,10 +11,13 @@ document.body.appendChild(renderer.domElement)
 camera.position.z = 1.5
 
 // Celestial bodies
-const planetForm = new THREE.SphereGeometry(2, 64, 64)
-const planetSurface = new THREE.MeshStandardMaterial({color: 'royalblue'})
-const planet = new THREE.Mesh(planetForm, planetSurface)
-planet.position.set(-2, -1, -4)
+const earthForm = new THREE.SphereGeometry(2, 64, 64)
+const earthTexture = new THREE.TextureLoader().load('earth.jpg')
+earthTexture.colorSpace = THREE.SRGBColorSpace
+const earthSurface = new THREE.MeshStandardMaterial({map: earthTexture})
+const earth = new THREE.Mesh(earthForm, earthSurface)
+
+earth.position.set(-2, -1, -4)
 
 const sun = new THREE.DirectionalLight('white', 3)
 sun.position.set(5, 0, 2)
@@ -27,7 +30,7 @@ for (let i = 0; i < 1000; i++){
   scene.add(star)
 }
 
-scene.add(planet)
+scene.add(earth)
 scene.add(sun)
 
 // Saellit
@@ -99,7 +102,7 @@ function animate(time){
   satellit.rotateZ(omega[2] * dt)
   omega = [omega[0] + d_omega[0] * dt, omega[1] + d_omega[1] * dt, omega[2] + d_omega[2] * dt]
 
-
+  earth.rotateY(0.02 * dt)
   renderer.render(scene, camera)
 }
 
