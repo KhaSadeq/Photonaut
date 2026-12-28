@@ -24,7 +24,7 @@ earth.position.set(-2, -1, -4)
 
 const sun = new THREE.DirectionalLight('white', 3)
 sun.position.set(5, 0, 2)
-const ambienLight = new THREE.AmbientLight('white', 0.04)
+const ambienLight = new THREE.AmbientLight('white', 0.1)
 
 const starForm = new THREE.SphereGeometry(0.05, 6, 6)
 const starSurface = new THREE.MeshBasicMaterial({color: 'white'})
@@ -40,17 +40,41 @@ scene.add(ambienLight)
 
 // Satellit
 const satellitForm = new THREE.BoxGeometry(0.1, 0.2, 0.3)
-const satellitSurface = new THREE.MeshStandardMaterial({color: 'silver'})
+const satellitSurface = new THREE.MeshStandardMaterial({color: 'whitesmoke', metalness: 0, roughness: 0.8})
 const satellit = new THREE.Mesh(satellitForm, satellitSurface)
 const panelForm = new THREE.BoxGeometry(0.1, 0.3, 0.005)
-const panelSurface = new THREE.MeshStandardMaterial({color: 'goldenrod'})
+const panelSurface = new THREE.MeshStandardMaterial({color: '#2a2d33', metalness: 0, roughness: 0.9})
 const panelLeft = new THREE.Mesh(panelForm, panelSurface)
 const panelRight = new THREE.Mesh(panelForm, panelSurface)
 panelLeft.position.set(0, 0.25, 0)
 panelRight.position.set(0, -0.25, 0)
+const antennaForm = new THREE.ConeGeometry(0.06, 0.05, 32)
+const antennaSurface = new THREE.MeshStandardMaterial({color:'#2a2d33', metalness: 0, roughness: 0.9})
+const antenna = new THREE.Mesh(antennaForm, antennaSurface)
+antenna.rotateX(Math.PI / 2)
+antenna.position.set(0, 0, -0.175)
+const solarpanelForm = new THREE.BoxGeometry(0.044, 0.044, 0.008)
+const solarpanelSurface = new THREE.MeshStandardMaterial({color: 'midnightblue', roughness: 0.3})
+function addCells(panel){
+  for(let i = 0; i < 2; i++){
+    for(let k = 0; k < 6; k++){
+      const solarpanel = new THREE.Mesh(solarpanelForm, solarpanelSurface)
+      solarpanel.position.set(-0.025 + i * 0.05, -0.125 + k * 0.05, 0)
+      panel.add(solarpanel)
+    }
+  }
+}
+addCells(panelLeft)
+addCells(panelRight)
+const accentForm = new THREE.BoxGeometry(0.102, 0.202, 0.015)
+const accentSurface = new THREE.MeshStandardMaterial({color: 'orangered'})
+const accent = new THREE.Mesh(accentForm, accentSurface)
+accent.position.set(0, 0, 0.1)
+
+satellit.add(accent)
 satellit.add(panelLeft)
 satellit.add(panelRight)
-
+satellit.add(antenna)
 scene.add(satellit)
 
 
@@ -87,7 +111,7 @@ function pressBrakes(){
 let lastTime = 0
 let k_brake = 0.1
 let k_spring = 0.05
-const target = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2)
+const target = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), earth.position.clone().normalize())
 
 function animate(time){
   let dt = (time - lastTime) / 1000
