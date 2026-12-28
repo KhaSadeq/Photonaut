@@ -83,18 +83,20 @@ const orbitLineFromPoints = new THREE.LineLoop(pointsForm, pointsSurface)
 scene.add(orbitLineFromPoints)
 
 function animate(time){
-
   let dt = (time - lastTime) / 1000
   dt = Math.min(dt, 0.05)
   let next = step_orbit(r, v, dt * timeScale)
   r = next[0]
   v = next[1]
   satellite.position.set(r[0] * SCALE, r[1] * SCALE, r[2] * SCALE)
+
   const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
   const zAxis = satellite.position.clone().normalize()
   const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis)
   let target = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis))
   
+
+
   lastTime = time
   let M
 
@@ -106,6 +108,13 @@ function animate(time){
     let diffZ = omega[2] - orbit_rate.z
     let error = calc_error(satellite.quaternion, target)
     M = calc_torque([diffX, diffY, diffZ], error, k_spring, k_brake)
+
+    let satelliteSunPerspective = sun.position.clone().applyQuaternion(satellite.quaternion.clone().invert())
+    let sunAngle = Math.atan2(satelliteSunPerspective.x, satelliteSunPerspective.z)
+    for (let i = 0; i < 2; i++){
+    satellite.userData.panels[i].rotation.y = sunAngle
+  }
+
   } else
   {
     M = [0, 0, 0]

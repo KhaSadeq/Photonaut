@@ -42,11 +42,12 @@ export function createSatellite(){
 
     const accent = new THREE.Mesh(accentForm, accentSurface)
     accent.position.set(0, 0, 0.1)
-    
+
     satellite.add(accent)
     satellite.add(panelLeft)
     satellite.add(panelRight)
     satellite.add(antenna)
+    satellite.userData.panels = [panelLeft, panelRight]
     return satellite
 }
 
