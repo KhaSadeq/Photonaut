@@ -57,6 +57,17 @@ In every time step, the simulation:
 - [x] v0.1 Attitude control
 - [x] v0.2 Orbit
 - [ ] v0.3 New satellite design, panels that follow the sun
-- [ ] v0.4 Clouds, atmosphere and a better sun
+- [ ] v0.4 Real star catalog, axial tilt, sun position by date, clouds and atmosphere
 - [ ] v0.5 Moon and planets
-- [ ] v1.0 Earth's shadow, drag, reaction
+- [ ] v1.0 Earth's shadow, drag, reaction wheels, sensor noise
+
+## How it started
+
+The first version was a wireframe box in Python:
+
+![First demo](demo.gif)
+
+## Credits
+
+Earth texture by [Solar System Scope](https://www.solarsystemscope.com/textures/),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
