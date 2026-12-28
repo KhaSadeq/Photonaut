@@ -120,6 +120,22 @@ let speed = 7672.6
 let v = [0, speed * Math.sin(inclination), -speed * Math.cos(inclination)]
 let timeScale = 100
 
+let points = []
+let line_r = r
+let line_v = v
+for (let i = 0; i < 5545; i+=2){
+  let next = step_orbit(line_r, line_v, 2)
+  line_r = next[0]
+  line_v = next[1]
+  const point = new THREE.Vector3(line_r[0] * SCALE, line_r[1] * SCALE, line_r[2] * SCALE)
+  points.push(point)
+}
+const pointsForm = new THREE.BufferGeometry().setFromPoints(points)
+const pointsSurface = new THREE.LineBasicMaterial({color: '#5588aa'})
+const orbitLineFromPoints = new THREE.LineLoop(pointsForm, pointsSurface)
+scene.add(orbitLineFromPoints)
+
+
 function animate(time){
   let dt = (time - lastTime) / 1000
   dt = Math.min(dt, 0.05)
@@ -128,8 +144,6 @@ function animate(time){
   v = next[1]
   satellite.position.set(r[0] * SCALE, r[1] * SCALE, r[2] * SCALE)
   let target = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), satellite.position.clone().negate().normalize())
-
-
   lastTime = time
   let M
 
