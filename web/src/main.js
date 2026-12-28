@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import {j, calc_euler, calc_torque, calc_error} from './physics.js'
+import {j, calc_euler, calc_torque, calc_error} from './physics/attitude.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { step_orbit, calc_orbit_rate, EARTH_RATE} from './orbit.js'
+import { step_orbit, calc_orbit_rate, EARTH_RATE} from './physics/orbit.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000)
