@@ -8,25 +8,43 @@ const renderer = new THREE.WebGLRenderer({antialias: true})
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
+camera.position.z = 1.5
 
+// Celestial bodies
 const planetForm = new THREE.SphereGeometry(2, 64, 64)
 const planetSurface = new THREE.MeshStandardMaterial({color: 'royalblue'})
 const planet = new THREE.Mesh(planetForm, planetSurface)
-
 planet.position.set(-2, -1, -4)
 
 const sun = new THREE.DirectionalLight('white', 3)
 sun.position.set(5, 0, 2)
 
+const starForm = new THREE.SphereGeometry(0.05, 6, 6)
+const starSurface = new THREE.MeshBasicMaterial({color: 'white'})
+for (let i = 0; i < 1000; i++){
+  const star = new THREE.Mesh(starForm, starSurface)
+  star.position.set(Math.random() * 120 -60, Math.random() * 120 -60, Math.random() * 50 -80,)
+  scene.add(star)
+}
+
 scene.add(planet)
 scene.add(sun)
-camera.position.z = 1
 
+// Saellit
 const satellitForm = new THREE.BoxGeometry(0.1, 0.2, 0.3)
 const satellitSurface = new THREE.MeshStandardMaterial({color: 'silver'})
 const satellit = new THREE.Mesh(satellitForm, satellitSurface)
+const panelForm = new THREE.BoxGeometry(0.1, 0.3, 0.005)
+const panelSurface = new THREE.MeshStandardMaterial({color: 'goldenrod'})
+const panelLeft = new THREE.Mesh(panelForm, panelSurface)
+const panelRight = new THREE.Mesh(panelForm, panelSurface)
+panelLeft.position.set(0, 0.25, 0)
+panelRight.position.set(0, -0.25, 0)
+satellit.add(panelLeft)
+satellit.add(panelRight)
 
 scene.add(satellit)
+
 
 let omega = [0.02, 1.5, 0]
 function onKey(event) {
@@ -65,7 +83,6 @@ const target = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1
 
 function animate(time){
   let dt = (time - lastTime) / 1000
-  console.log(dt)
   dt = Math.min(dt, 0.05)
   lastTime = time
   let M
