@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {j, calc_euler, calc_torque, calc_error} from './physics.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { step_orbit, calc_orbit_rate} from './orbit.js'
+import { step_orbit, calc_orbit_rate, EARTH_RATE} from './orbit.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000)
@@ -115,7 +115,9 @@ let lastTime = 0
 let k_brake = 0.1
 let k_spring = 0.05
 let r = [6.771e6, 0, 0]
-let v = [0, 0, -7672.6]
+let inclination = 51.6 * Math.PI / 180
+let speed = 7672.6
+let v = [0, speed * Math.sin(inclination), -speed * Math.cos(inclination)]
 let timeScale = 100
 
 function animate(time){
@@ -149,7 +151,7 @@ function animate(time){
   satellite.rotateZ(omega[2] * dt)
   omega = [omega[0] + d_omega[0] * dt, omega[1] + d_omega[1] * dt, omega[2] + d_omega[2] * dt]
 
-  earth.rotateY(0.02 * dt)
+  earth.rotateY(EARTH_RATE * timeScale * dt)
   renderer.render(scene, camera)
 
 }

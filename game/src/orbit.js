@@ -1,4 +1,5 @@
 export const GM = 3.986e14
+export const EARTH_RATE = 2 * Math.PI / 86160 //Earths rotation time
 
 export function calc_gravity(r){
     let r_length = Math.hypot(r[0], r[1], r[2])
