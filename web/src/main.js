@@ -7,7 +7,7 @@ import {createEarth} from './scene/earth.js'
 import { createSatellite } from './scene/satellite.js'
 
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000)
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.01, 1000)
 const renderer = new THREE.WebGLRenderer({antialias: true})
 const SCALE = 2 / 6.371e6
 scene.background = new THREE.Color('black')
@@ -51,11 +51,27 @@ function onKey(event) {
   if (event.key === 'b'){
     pressBrakes()
   }
+  if (event.key === 'c'){
+    pressSatellitefollow()
+  }
 }
-let brakeOn = false
 
+let brakeOn = false
 function pressBrakes(){
   brakeOn = !brakeOn
+}
+
+let followOn = false
+function pressSatellitefollow(){
+  followOn = !followOn
+  if (followOn){
+    orbitControls.minDistance = 0.15
+    camera.position.copy(satellite.position.clone().multiplyScalar(1.2))
+  }else{
+    orbitControls.target.set(0, 0, 0) 
+    orbitControls.minDistance = 2.5
+    camera.position.set(0, 0, 6)
+  }
 }
 
 let lastTime = 0
@@ -89,6 +105,7 @@ function animate(time){
   let next = step_orbit(r, v, dt * timeScale)
   r = next[0]
   v = next[1]
+  const oldSatellite_pos = satellite.position.clone()
   satellite.position.set(r[0] * SCALE, r[1] * SCALE, r[2] * SCALE)
 
   const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
@@ -102,12 +119,10 @@ function animate(time){
   let M
 
   if(brakeOn){
-
     let targetRate = calc_error(lastTarget, target)
     targetRate[0] = targetRate[0] / dt
     targetRate[1] = targetRate[1] / dt
     targetRate[2] = targetRate[2] / dt
-
 
     let diffX = omega[0] - targetRate[0]
     let diffY = omega[1] - targetRate[1]
@@ -124,6 +139,13 @@ function animate(time){
   {
     M = [0, 0, 0]
   }
+
+  if(followOn){
+    const satelliteShift = satellite.position.clone().sub(oldSatellite_pos)
+    camera.position.add(satelliteShift)
+    orbitControls.target.copy(satellite.position)
+  }
+  orbitControls.update()
   let d_omega = calc_euler(omega, j, M)
   satellite.rotateX(omega[0] * dt)
   satellite.rotateY(omega[1] * dt)
