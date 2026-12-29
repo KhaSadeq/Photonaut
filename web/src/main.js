@@ -5,6 +5,8 @@ import {createStars} from './scene/stars.js'
 import {createEarth} from './scene/earth.js'
 import {createSun} from './scene/sun.js'
 import {createSatellite} from './scene/satellite.js'
+import {createAtmosphere} from './scene/atmosphere.js'
+import {createClouds} from './scene/clouds.js'
 import {SCALE, EARTH_RATE, KM} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
@@ -36,13 +38,17 @@ orbitControls.maxDistance = 100000 * KM
 // Celestial bodies
 const earth = createEarth()
 const sun = createSun()
+const clouds = createClouds()
+const atmosphere = createAtmosphere(sun.position.clone().normalize())
 
-const ambienLight = new THREE.AmbientLight('white', 0.1)
+earth.add(clouds)
+
+
 const stars = createStars()
 const satellite = createSatellite()
 
 
-scene.add(stars, earth, ambienLight, satellite, sun)
+scene.add(stars, earth, atmosphere, satellite, sun)
 
 let omega = [0.02, 1.5, 0]
 function onKey(event) {

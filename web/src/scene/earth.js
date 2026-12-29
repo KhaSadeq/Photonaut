@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {EARTH_RADIUS, SCALE} from '../physics/constants'
 
-const earthForm = new THREE.SphereGeometry(EARTH_RADIUS * SCALE, 64, 64)
+const earthForm = new THREE.SphereGeometry(EARTH_RADIUS * SCALE, 128, 128)
 const earthTexture = new THREE.TextureLoader().load('earth.jpg')
 earthTexture.colorSpace = THREE.SRGBColorSpace
 const earthSurface = new THREE.MeshStandardMaterial({map: earthTexture})

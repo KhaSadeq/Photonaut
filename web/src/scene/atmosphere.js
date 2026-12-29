@@ -1,0 +1,48 @@
+import * as THREE from 'three'
+import {ATMOSPHERE_HEIGHT, EARTH_RADIUS, SCALE} from '../physics/constants.js'
+
+const atmosphereForm = new THREE.SphereGeometry((EARTH_RADIUS + ATMOSPHERE_HEIGHT) * SCALE, 60, 60)
+
+
+
+
+export function createAtmosphere(sunDirection){
+    const atmosphereSurface = new THREE.ShaderMaterial({
+        transparent: true,
+        uniforms: {sunDirection: {value: sunDirection}}, 
+        depthWrite: false,
+        vertexShader: `
+        #include <common>
+        #include <logdepthbuf_pars_vertex>
+        varying vec3 vNormal;
+        varying vec3 vPosition;
+        varying vec3 vWorldNormal;
+        void main() {
+        vWorldNormal = normal;
+        vNormal = normalMatrix * normal;
+        vPosition = (modelViewMatrix * vec4(position, 1.0)).xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+        }
+        `,
+        fragmentShader: `
+        #include <logdepthbuf_pars_fragment>
+        varying vec3 vNormal;
+        varying vec3 vPosition;
+        uniform vec3 sunDirection;
+        varying vec3 vWorldNormal;
+        void main() {
+        vec3 arrow = normalize(vNormal);
+        vec3 view = normalize(-vPosition);
+        float rand = 1.0 -dot(arrow, view);
+        float day = smoothstep(-0.17, 0.3, dot(normalize(vWorldNormal), sunDirection));
+        float opacity = pow(rand, 3.0);
+        #include <logdepthbuf_fragment>
+        gl_FragColor = vec4(0.3, 0.6, 1.0, opacity * day);
+        }
+        `
+    })
+
+    const atmosphere = new THREE.Mesh(atmosphereForm, atmosphereSurface)
+    return atmosphere
+}
