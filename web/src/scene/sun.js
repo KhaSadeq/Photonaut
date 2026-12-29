@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import {SCALE, SUN_RADIUS, SUN_DISTANCE} from '../physics/constants.js'
 
 const sunForm = new THREE.SphereGeometry(SUN_RADIUS * SCALE, 60, 60)
-const sunSurface = new THREE.MeshBasicMaterial({color: 'white'})
+const sunSurface = new THREE.MeshBasicMaterial({color: new THREE.Color('white').multiplyScalar(50)})
 
 const sunLight = new THREE.DirectionalLight('white', 3)
 

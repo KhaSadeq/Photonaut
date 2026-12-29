@@ -7,6 +7,10 @@ import {createSun} from './scene/sun.js'
 import {createSatellite} from './scene/satellite.js'
 import {SCALE, EARTH_RATE, KM} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e12)
@@ -14,8 +18,16 @@ const renderer = new THREE.WebGLRenderer({antialias: true, logarithmicDepthBuffe
 
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
+renderer.toneMapping = THREE.ACESFilmicToneMapping
 document.body.appendChild(renderer.domElement)
 camera.position.z = 20000 * KM
+
+const composer = new EffectComposer(renderer)
+composer.addPass(new RenderPass(scene, camera))
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.7, 1))
+composer.addPass(new OutputPass())
+
+
 const orbitControls = new OrbitControls(camera, renderer.domElement)
 orbitControls.minDistance = 8000 * KM
 orbitControls.maxDistance = 100000 * KM
@@ -159,8 +171,7 @@ function animate(time){
   lastTarget = target
 
   earth.rotateY(EARTH_RATE * timeScale * dt)
-  renderer.render(scene, camera)
-
+  composer.render()
 }
 
 window.addEventListener('keydown', onKey)
