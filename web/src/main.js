@@ -7,6 +7,7 @@ import {createSun} from './scene/sun.js'
 import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
+import {is_in_shadow} from './physics/shadow.js'
 import {SCALE, EARTH_RATE, KM} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
@@ -38,14 +39,17 @@ orbitControls.maxDistance = 100000 * KM
 // Celestial bodies
 const earth = createEarth()
 const sun = createSun()
+const sunVector = new THREE.Vector3(sun.position.clone().normalize().x, sun.position.clone().normalize().y, sun.position.clone().normalize().z,)
 const clouds = createClouds()
-const atmosphere = createAtmosphere(sun.position.clone().normalize())
+const atmosphere = createAtmosphere(sunVector)
 
 earth.add(clouds)
 
 
 const stars = createStars()
 const satellite = createSatellite()
+
+
 
 
 scene.add(stars, earth, atmosphere, satellite, sun)
@@ -105,7 +109,6 @@ let inclination = 51.6 * Math.PI / 180
 let speed = 7672.6
 let v = [0, speed * Math.sin(inclination), -speed * Math.cos(inclination)]
 let timeScale = 100
-
 let points = []
 let line_r = r
 let line_v = v
@@ -122,6 +125,8 @@ const orbitLineFromPoints = new THREE.LineLoop(pointsForm, pointsSurface)
 scene.add(orbitLineFromPoints)
 let lastTarget = null
 
+let sunDirection = [sunVector.x, sunVector.y, sunVector.z]
+
 function animate(time){
   let dt = (time - lastTime) / 1000
   dt = Math.min(dt, 0.05)
@@ -130,6 +135,14 @@ function animate(time){
   v = next[1]
   const oldSatellite_pos = satellite.position.clone()
   satellite.position.set(r[0] * SCALE, r[1] * SCALE, r[2] * SCALE)
+
+  const in_Shadow = is_in_shadow(r, sunDirection)
+  if(in_Shadow){
+    satellite.userData.marker.material.color.set('deepskyblue')
+  }else{
+      satellite.userData.marker.material.color.set('orangered')
+
+  }
 
   const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
   const zAxis = satellite.position.clone().normalize()
