@@ -127,6 +127,13 @@ let lastTarget = null
 
 let sunDirection = [sunVector.x, sunVector.y, sunVector.z]
 
+satellite.traverse(function (part) {
+  if (part.isMesh) {
+    part.userData.color = part.material.color.clone()
+  }
+})
+
+
 function animate(time){
   let dt = (time - lastTime) / 1000
   dt = Math.min(dt, 0.05)
@@ -138,10 +145,19 @@ function animate(time){
 
   const in_Shadow = is_in_shadow(r, sunDirection)
   if(in_Shadow){
+    satellite.traverse(function (part) {
+      if (part.isMesh) {
+        part.material.color.set('black')
+      }
+    })
     satellite.userData.marker.material.color.set('deepskyblue')
   }else{
-      satellite.userData.marker.material.color.set('orangered')
-
+    satellite.userData.marker.material.color.set('orangered')
+    satellite.traverse(function (part) {
+      if (part.isMesh) {
+        part.material.color.set(part.userData.color)
+      }
+    })
   }
 
   const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
