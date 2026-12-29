@@ -1,9 +1,10 @@
 # SatelliteSIM
 
 A physics-based simulation of a satellite orbiting Earth, live in the browser.
-It stops its own tumbling and keeps its antenna pointed at Earth.
+It stops its own tumbling, keeps its antenna pointed at Earth and turns
+its solar panels toward the sun.
 
-![Orbit simulation](orbit.gif)
+![Satellite tracking Earth and Sun](docs/sun-tracking.gif)
 
 ## Features
 
@@ -11,23 +12,26 @@ It stops its own tumbling and keeps its antenna pointed at Earth.
 - Rigid body rotation using Euler's equations
 - PD controller with feedforward that tracks Earth during the whole orbit
 - Earth rotating at its real rate, shown in 100x time lapse
+- Solar panels that track the sun while the antenna stays pointed at Earth
+- Follow camera
 
 ## Run it
 
 Browser version:
 
 ```
-cd game
+cd web
 npm install
 npm run dev
 ```
 
-Controls: W/S, A/D, Q/E to spin, B to turn the controller on or off,
+Controls: W/S, A/D, Q/E to spin, B to turn the controller on or off, c to follow the satellite,
 mouse to look around
 
 Python prototypes:
 
 ```
+cd python
 pip install -r requirements.txt
 python satellit.py
 python orbit.py
@@ -56,8 +60,8 @@ In every time step, the simulation:
 
 - [x] v0.1 Attitude control
 - [x] v0.2 Orbit
-- [ ] v0.3 Project restructure, new satellite design, panels that follow the sun
-- [ ] v0.4 Real star catalog, axial tilt, sun position by date, clouds and atmosphere
+- [x] v0.3 Project restructure, new satellite design, panels that follow the sun
+- [ ] v0.4 Real scale, realistic sun and lighting, star catalog, NASA data
 - [ ] v0.5 Moon and planets
 - [ ] v1.0 Earth's shadow, drag, reaction wheels, sensor noise
 
@@ -65,7 +69,11 @@ In every time step, the simulation:
 
 The first version was a wireframe box in Python:
 
-![First demo](demo.gif)
+![First demo](docs/demo.gif)
+
+Then it learned to orbit (v0.2):
+
+![Orbit demo](docs/orbit.gif)
 
 ## Credits
 
