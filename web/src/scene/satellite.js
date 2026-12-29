@@ -6,9 +6,6 @@ const satelliteSurface = new THREE.MeshStandardMaterial({color: 'whitesmoke', me
 const panelForm = new THREE.BoxGeometry(0.1, 0.3, 0.005)
 const panelSurface = new THREE.MeshStandardMaterial({color: '#2a2d33', metalness: 0, roughness: 0.9})
 
-const antennaForm = new THREE.ConeGeometry(0.06, 0.05, 32)
-const antennaSurface = new THREE.MeshStandardMaterial({color:'#2a2d33', metalness: 0, roughness: 0.9})
-
 const solarpanelForm = new THREE.BoxGeometry(0.044, 0.044, 0.008)
 const solarpanelSurface = new THREE.MeshStandardMaterial({color: 'midnightblue', roughness: 0.3})
 function addCells(panel){
@@ -24,6 +21,17 @@ function addCells(panel){
 const accentForm = new THREE.BoxGeometry(0.102, 0.202, 0.015)
 const accentSurface = new THREE.MeshStandardMaterial({color: 'orangered'})
 
+const dishPoints = []
+for (let i = 0; i < 11; i++){
+  let x = i * 0.007
+  let y = 5 * x**2
+  dishPoints.push(new THREE.Vector2(x, y))
+}
+const dishForm = new THREE.LatheGeometry(dishPoints, 32)
+const dishSurface = new THREE.MeshStandardMaterial({color: 'whitesmoke', side: THREE.DoubleSide})
+
+const receiverForm = new THREE.SphereGeometry(0.008, 16, 16)
+const receiverSurface = new THREE.MeshStandardMaterial({color: 'orangered'})
 
 export function createSatellite(){
     const satellite = new THREE.Mesh(satelliteForm, satelliteSurface)
@@ -34,20 +42,23 @@ export function createSatellite(){
     panelLeft.position.set(0, 0.25, 0)
     panelRight.position.set(0, -0.25, 0)
 
-    const antenna = new THREE.Mesh(antennaForm, antennaSurface)
-    antenna.rotateX(Math.PI / 2)
-    antenna.position.set(0, 0, -0.175)
     addCells(panelLeft)
     addCells(panelRight)
 
     const accent = new THREE.Mesh(accentForm, accentSurface)
     accent.position.set(0, 0, 0.1)
 
-    satellite.add(accent)
-    satellite.add(panelLeft)
-    satellite.add(panelRight)
-    satellite.add(antenna)
+    const dish = new THREE.Mesh(dishForm, dishSurface)
+    dish.rotateX(-Math.PI / 2)
+    dish.position.set(0, 0, -0.15)
+
+    const receiver = new THREE.Mesh(receiverForm, receiverSurface)
+    receiver.position.set(0, 0.05, 0)
+    dish.add(receiver)
+
+    satellite.add(accent, panelLeft, panelRight, dish)
     satellite.userData.panels = [panelLeft, panelRight]
+    
     return satellite
 }
 
