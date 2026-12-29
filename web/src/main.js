@@ -1,22 +1,23 @@
 import * as THREE from 'three'
 import {j, calc_euler, calc_torque, calc_error} from './physics/attitude.js'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { step_orbit, EARTH_RATE} from './physics/orbit.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createStars} from './scene/stars.js'
 import {createEarth} from './scene/earth.js'
-import { createSatellite } from './scene/satellite.js'
+import {createSatellite} from './scene/satellite.js'
+import {SCALE, EARTH_RATE} from './physics/constants.js'
+import {step_orbit} from './physics/orbit.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.01, 1000)
 const renderer = new THREE.WebGLRenderer({antialias: true})
-const SCALE = 2 / 6.371e6
+
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
-camera.position.z = 6
+camera.position.z = 20
 const orbitControls = new OrbitControls(camera, renderer.domElement)
-orbitControls.minDistance = 2.5
-orbitControls.maxDistance = 20
+orbitControls.minDistance = 8
+orbitControls.maxDistance = 100
 
 // Celestial bodies
 const earth = createEarth()
@@ -65,12 +66,12 @@ let followOn = false
 function pressSatellitefollow(){
   followOn = !followOn
   if (followOn){
-    orbitControls.minDistance = 0.15
+    orbitControls.minDistance = 0.55
     camera.position.copy(satellite.position.clone().multiplyScalar(1.2))
   }else{
     orbitControls.target.set(0, 0, 0) 
-    orbitControls.minDistance = 2.5
-    camera.position.set(0, 0, 6)
+    orbitControls.minDistance = 8
+    camera.position.set(0, 0, 20)
   }
 }
 

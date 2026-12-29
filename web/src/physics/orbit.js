@@ -1,6 +1,4 @@
-export const GM = 3.986e14
-export const EARTH_RATE = 2 * Math.PI / 86160 //Earths rotation time
-
+import {GM} from "./constants"
 export function calc_gravity(r){
     let r_length = Math.hypot(r[0], r[1], r[2])
     let directionX = -r[0] / r_length

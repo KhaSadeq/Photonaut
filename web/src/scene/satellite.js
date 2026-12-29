@@ -41,7 +41,7 @@ const nozzleSurface = new THREE.MeshStandardMaterial({color: '#2a2d33', side: TH
 
 export function createSatellite(){
     const satellite = new THREE.Mesh(satelliteForm, satelliteSurface)
-    satellite.scale.setScalar(0.25)
+    satellite.scale.setScalar(0.8)
 
     const panelLeft = new THREE.Mesh(panelForm, panelSurface)
     const panelRight = new THREE.Mesh(panelForm, panelSurface)
