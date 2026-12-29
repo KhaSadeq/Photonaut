@@ -33,14 +33,20 @@ const dishSurface = new THREE.MeshStandardMaterial({color: 'whitesmoke', side: T
 const receiverForm = new THREE.SphereGeometry(0.008, 16, 16)
 const receiverSurface = new THREE.MeshStandardMaterial({color: 'orangered'})
 
+const armForm = new THREE.CylinderGeometry(0.005, 0.005, 0.06, 16)
+const armSurface = new THREE.MeshStandardMaterial({color: '#8a8d93'})
+
+const nozzleForm = new THREE.CylinderGeometry(0.035, 0.015, 0.05, 32, 1, true)
+const nozzleSurface = new THREE.MeshStandardMaterial({color: '#2a2d33', side: THREE.DoubleSide})
+
 export function createSatellite(){
     const satellite = new THREE.Mesh(satelliteForm, satelliteSurface)
     satellite.scale.setScalar(0.25)
 
     const panelLeft = new THREE.Mesh(panelForm, panelSurface)
     const panelRight = new THREE.Mesh(panelForm, panelSurface)
-    panelLeft.position.set(0, 0.25, 0)
-    panelRight.position.set(0, -0.25, 0)
+    panelLeft.position.set(0, 0.31, 0)
+    panelRight.position.set(0, -0.31, 0)
 
     addCells(panelLeft)
     addCells(panelRight)
@@ -56,7 +62,17 @@ export function createSatellite(){
     receiver.position.set(0, 0.05, 0)
     dish.add(receiver)
 
-    satellite.add(accent, panelLeft, panelRight, dish)
+    const armLeft = new THREE.Mesh(armForm, armSurface)
+    const armRight = new THREE.Mesh(armForm,armSurface)
+    armLeft.position.set(0, 0.13, 0)
+    armRight.position.set(0, -0.13, 0)
+
+    const nozzle = new THREE.Mesh(nozzleForm, nozzleSurface)
+    nozzle.rotateX(Math.PI / 2)
+    nozzle.position.set(0, 0, 0.175)
+
+
+    satellite.add(accent, panelLeft, panelRight, dish, armLeft, armRight, nozzle)
     satellite.userData.panels = [panelLeft, panelRight]
     
     return satellite
