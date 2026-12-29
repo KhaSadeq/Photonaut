@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {j, calc_euler, calc_torque, calc_error} from './physics/attitude.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { step_orbit, calc_orbit_rate, EARTH_RATE} from './physics/orbit.js'
+import { step_orbit, EARTH_RATE} from './physics/orbit.js'
 import {createStars} from './scene/stars.js'
 import {createEarth} from './scene/earth.js'
 import { createSatellite } from './scene/satellite.js'
@@ -81,6 +81,7 @@ const pointsForm = new THREE.BufferGeometry().setFromPoints(points)
 const pointsSurface = new THREE.LineBasicMaterial({color: '#5588aa'})
 const orbitLineFromPoints = new THREE.LineLoop(pointsForm, pointsSurface)
 scene.add(orbitLineFromPoints)
+let lastTarget = null
 
 function animate(time){
   let dt = (time - lastTime) / 1000
@@ -94,18 +95,23 @@ function animate(time){
   const zAxis = satellite.position.clone().normalize()
   const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis)
   let target = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis))
-  
-
+  if(lastTarget == null)
+    lastTarget = target
 
   lastTime = time
   let M
 
   if(brakeOn){
-    let rate = calc_orbit_rate(r, v)
-    let orbit_rate = new THREE.Vector3(rate[0], rate[1], rate[2]).multiplyScalar(timeScale).applyQuaternion(satellite.quaternion.clone().invert())
-    let diffX = omega[0] - orbit_rate.x
-    let diffY = omega[1] - orbit_rate.y
-    let diffZ = omega[2] - orbit_rate.z
+
+    let targetRate = calc_error(lastTarget, target)
+    targetRate[0] = targetRate[0] / dt
+    targetRate[1] = targetRate[1] / dt
+    targetRate[2] = targetRate[2] / dt
+
+
+    let diffX = omega[0] - targetRate[0]
+    let diffY = omega[1] - targetRate[1]
+    let diffZ = omega[2] - targetRate[2]
     let error = calc_error(satellite.quaternion, target)
     M = calc_torque([diffX, diffY, diffZ], error, k_spring, k_brake)
 
@@ -113,8 +119,7 @@ function animate(time){
     let sunAngle = Math.atan2(satelliteSunPerspective.x, satelliteSunPerspective.z)
     for (let i = 0; i < 2; i++){
     satellite.userData.panels[i].rotation.y = sunAngle
-  }
-
+    }
   } else
   {
     M = [0, 0, 0]
@@ -124,6 +129,8 @@ function animate(time){
   satellite.rotateY(omega[1] * dt)
   satellite.rotateZ(omega[2] * dt)
   omega = [omega[0] + d_omega[0] * dt, omega[1] + d_omega[1] * dt, omega[2] + d_omega[2] * dt]
+
+  lastTarget = target
 
   earth.rotateY(EARTH_RATE * timeScale * dt)
   renderer.render(scene, camera)
