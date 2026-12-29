@@ -28,6 +28,7 @@ const ambienLight = new THREE.AmbientLight('white', 0.1)
 const stars = createStars()
 const satellite = createSatellite()
 
+
 scene.add(stars, earth, ambienLight, satellite, sun)
 
 let omega = [0.02, 1.5, 0]
@@ -66,6 +67,7 @@ function pressBrakes(){
 let followOn = false
 function pressSatellitefollow(){
   followOn = !followOn
+  satellite.userData.marker.visible = !followOn
   if (followOn){
     orbitControls.minDistance = 0.5
     camera.position.copy(satellite.position.clone().setLength(satellite.position.length() + 2))

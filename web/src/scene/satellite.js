@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { SCALE } from '../physics/constants'
 
 const satelliteForm = new THREE.BoxGeometry(0.1, 0.2, 0.3)
 const satelliteSurface = new THREE.MeshStandardMaterial({color: 'whitesmoke', metalness: 0, roughness: 0.8})
@@ -39,9 +40,11 @@ const armSurface = new THREE.MeshStandardMaterial({color: '#8a8d93'})
 const nozzleForm = new THREE.CylinderGeometry(0.035, 0.015, 0.05, 32, 1, true)
 const nozzleSurface = new THREE.MeshStandardMaterial({color: '#2a2d33', side: THREE.DoubleSide})
 
+const markerSurface = new THREE.SpriteMaterial({color: 'orangered', sizeAttenuation: false})
+
 export function createSatellite(){
     const satellite = new THREE.Mesh(satelliteForm, satelliteSurface)
-    satellite.scale.setScalar(0.8)
+    satellite.scale.setScalar(SCALE)
 
     const panelLeft = new THREE.Mesh(panelForm, panelSurface)
     const panelRight = new THREE.Mesh(panelForm, panelSurface)
@@ -71,9 +74,13 @@ export function createSatellite(){
     nozzle.rotateX(Math.PI / 2)
     nozzle.position.set(0, 0, 0.175)
 
+    const marker = new THREE.Sprite(markerSurface)
+    marker.scale.setScalar(0.008)
+    marker.visible = true
 
-    satellite.add(accent, panelLeft, panelRight, dish, armLeft, armRight, nozzle)
+    satellite.add(accent, panelLeft, panelRight, dish, armLeft, armRight, nozzle, marker)
     satellite.userData.panels = [panelLeft, panelRight]
+    satellite.userData.marker = marker
     
     return satellite
 }
