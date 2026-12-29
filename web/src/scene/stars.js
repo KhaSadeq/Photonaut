@@ -1,13 +1,13 @@
 import * as THREE from 'three'
 
-const starForm = new THREE.SphereGeometry(0.4, 6, 6)
+const starForm = new THREE.SphereGeometry(320, 6, 6)
 const starSurface = new THREE.MeshBasicMaterial({color: 'white'})
 
 export function createStars(){
     const stars = new THREE.Group()
     for (let i = 0; i < 1000; i++){
     const star = new THREE.Mesh(starForm, starSurface)
-    star.position.randomDirection().multiplyScalar(500)
+    star.position.randomDirection().setLength(400000)
     stars.add(star)
     }
     return stars

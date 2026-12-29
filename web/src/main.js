@@ -3,31 +3,32 @@ import {j, calc_euler, calc_torque, calc_error} from './physics/attitude.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createStars} from './scene/stars.js'
 import {createEarth} from './scene/earth.js'
+import {createSun} from './scene/sun.js'
 import {createSatellite} from './scene/satellite.js'
-import {SCALE, EARTH_RATE} from './physics/constants.js'
+import {SCALE, EARTH_RATE, KM} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.01, 1000)
-const renderer = new THREE.WebGLRenderer({antialias: true})
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e12)
+const renderer = new THREE.WebGLRenderer({antialias: true, logarithmicDepthBuffer: true})
 
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
-camera.position.z = 20
+camera.position.z = 20000 * KM
 const orbitControls = new OrbitControls(camera, renderer.domElement)
-orbitControls.minDistance = 8
-orbitControls.maxDistance = 100
+orbitControls.minDistance = 8000 * KM
+orbitControls.maxDistance = 100000 * KM
 
 // Celestial bodies
 const earth = createEarth()
-const sun = new THREE.DirectionalLight('white', 3)
-sun.position.set(5, 0, 2)
+const sun = createSun()
+
 const ambienLight = new THREE.AmbientLight('white', 0.1)
 const stars = createStars()
 const satellite = createSatellite()
 
-scene.add(stars, earth, sun, ambienLight, satellite)
+scene.add(stars, earth, ambienLight, satellite, sun)
 
 let omega = [0.02, 1.5, 0]
 function onKey(event) {
@@ -66,12 +67,12 @@ let followOn = false
 function pressSatellitefollow(){
   followOn = !followOn
   if (followOn){
-    orbitControls.minDistance = 0.55
-    camera.position.copy(satellite.position.clone().multiplyScalar(1.2))
+    orbitControls.minDistance = 0.5
+    camera.position.copy(satellite.position.clone().setLength(satellite.position.length() + 2))
   }else{
     orbitControls.target.set(0, 0, 0) 
-    orbitControls.minDistance = 8
-    camera.position.set(0, 0, 20)
+    orbitControls.minDistance = 8000 * KM
+    camera.position.set(0, 0, 20000 * KM)
   }
 }
 
