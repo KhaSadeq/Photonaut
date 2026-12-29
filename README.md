@@ -77,5 +77,5 @@ Then it learned to orbit (v0.2):
 
 ## Credits
 
-Earth texture by [Solar System Scope](https://www.solarsystemscope.com/textures/),
-licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Earth and cloud textures:** [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Star data:** [HYG Database](https://www.astronexus.com/hyg) by David Nash, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The star file used by the web version is a filtered and converted version of this data and is shared under the same license.
