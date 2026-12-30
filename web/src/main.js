@@ -91,11 +91,11 @@ function onKey(event) {
   if (event.key === 'c'){
     pressSatellitefollow()
   }
-  if (event.key === '+' && hdrOn){
+  if (event.key === '+' && !hdrOn){
     ev = ev - 1
     updateExposure(ev, ev)
   }
-  if (event.key === '-' && hdrOn){
+  if (event.key === '-' && !hdrOn){
     ev = ev + 1
     updateExposure(ev, ev)
   }
@@ -136,7 +136,7 @@ function pressHDR(){
 function updateExposure(ev, evStars){
   const sunExposure = calc_exposure(ev)
   const sunExposureStars = calc_exposure(evStars)
-  sun.userData.sunLight.intensity = Math.min(sunExposure * SUN_ILLUMINANCE, 10)
+  sun.userData.sunLight.intensity = Math.min(sunExposure * SUN_ILLUMINANCE, 1000)
   stars.material.color.setScalar(STAR_LIGHT_E0 / calc_solid_angle(2, camera.fov, window.innerHeight) * sunExposureStars)
   atmosphere.material.uniforms.brightness.value = sun.userData.sunLight.intensity / sunDayIntensity
 }
