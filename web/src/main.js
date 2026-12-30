@@ -8,13 +8,13 @@ import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
 import {is_in_shadow} from './physics/shadow.js'
-import {SCALE, EARTH_RATE, KM} from './physics/constants.js'
+import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
-import { calc_ev100, calc_exposure } from './physics/camera.js'
+import {calc_ev100, calc_exposure} from './physics/camera.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e13)
@@ -38,9 +38,18 @@ const orbitControls = new OrbitControls(camera, renderer.domElement)
 orbitControls.minDistance = 8000 * KM
 orbitControls.maxDistance = 100000 * KM
 
-// Celestial bodies
-const earth = createEarth()
+// sun
 const sun = createSun()
+const iso = 400
+const exposureTime = 1 / 1000
+const aperture = 14
+const sunExposure = calc_exposure(calc_ev100(aperture, exposureTime, iso))
+sun.userData.sunLight.intensity = sunExposure * SUN_ILLUMINANCE
+
+
+
+const earth = createEarth()
+
 const sunVector = new THREE.Vector3(sun.position.clone().normalize().x, sun.position.clone().normalize().y, sun.position.clone().normalize().z,)
 const clouds = createClouds()
 const atmosphere = createAtmosphere(sunVector)

@@ -6,12 +6,11 @@ const sunSurface = new THREE.MeshBasicMaterial({color: new THREE.Color('white').
 
 const sunLight = new THREE.DirectionalLight('white', 3)
 
-
 export function createSun(){
     const sun = new THREE.Mesh(sunForm, sunSurface)
     sun.position.set(5, 0, 2).setLength(SUN_DISTANCE * SCALE)
-
     sun.add(sunLight)
+    sun.userData.sunLight = sunLight
     sunLight.position.set(0, 0, 0)
     return sun
 }
