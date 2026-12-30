@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {KM} from '../physics/constants'
-import { calc_magnitude, calc_light } from '../physics/stars'
+import { calc_magnitude, calc_light, calc_color, calc_temperature} from '../physics/stars'
 
 export async  function  createStars(){
     const response = await fetch('stars.json')
@@ -10,8 +10,10 @@ export async  function  createStars(){
     for(let i = 1; i < starsPoints.length; i++){
         const star = new THREE.Vector3(starsPoints[i][0], starsPoints[i][2], -starsPoints[i][1])
         const light = calc_light(calc_magnitude(starsPoints[i][4], starsPoints[i][3]))
-        colors.push(light * 5, light * 5, light * 5)
         star.setLength(4e8 * KM)
+        const T = calc_temperature(starsPoints[i][5])
+        const portion = calc_color(T)
+        colors.push(light * 5 * portion[0], light * 5 * portion[1], light * 5 * portion[2])
         points.push(star)
     }
 
