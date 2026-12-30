@@ -8,13 +8,14 @@ import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
 import {is_in_shadow} from './physics/shadow.js'
-import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE} from './physics/constants.js'
+import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 import {calc_ev100, calc_exposure} from './physics/camera.js'
+import {calc_solid_angle} from './physics/stars.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e13)
@@ -57,6 +58,7 @@ const atmosphere = createAtmosphere(sunVector)
 earth.add(clouds)
 
 const stars = await createStars()
+stars.material.color.setScalar(STAR_LIGHT_E0 / calc_solid_angle(2, camera.fov, window.innerHeight) * sunExposure)
 const satellite = createSatellite()
 
 let omega = [0.02, 1.5, 0]

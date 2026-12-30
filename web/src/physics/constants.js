@@ -3,7 +3,7 @@ export const EARTH_RATE = 2 * Math.PI / 86160 //Earths rotation time
 export const EARTH_RADIUS = 6.371e6
 export const ATMOSPHERE_HEIGHT = 1e5
 export const CLOUD_HEIGHT = 10e3
-
+export const STAR_LIGHT_E0 = 2.54e-6 // Unit: Lux(lx)
 export const SCALE = 1
 export const KM = 1000 * SCALE
 // Sun

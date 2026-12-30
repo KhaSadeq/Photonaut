@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import {KM} from '../physics/constants'
 import { calc_magnitude, calc_light, calc_color, calc_temperature} from '../physics/stars'
 
-export async  function  createStars(){
+export async  function  createStars(factor){
     const response = await fetch('stars.json')
     const starsPoints = await response.json()
     let points = []
