@@ -20,6 +20,7 @@ import {calc_solid_angle} from './physics/stars.js'
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e13)
 const renderer = new THREE.WebGLRenderer({antialias: true, logarithmicDepthBuffer: true})
+const miniImg = new THREE.WebGLRenderTarget(64, 36, {type: THREE.FloatType})
 const world = new THREE.Group()
 
 scene.background = new THREE.Color('black')
@@ -101,6 +102,9 @@ function onKey(event) {
   if (event.key === 'h'){
     pressHDR()
   }
+  if (event.key === 'm'){
+    measureBrightness()
+  }
 }
 
 let brakeOn = false
@@ -115,7 +119,7 @@ function pressSatellitefollow(){
   if (followOn){
     orbitControls.minDistance = 0.5
     camera.position.set(2, 2, 2)
-  }else{
+  } else{
     orbitControls.target.set(0, 0, 0) 
     orbitControls.minDistance = 8000 * KM
     camera.position.set(0, 0, 20000 * KM)
@@ -140,6 +144,15 @@ function updateExposure(ev, evStars){
   atmosphere.material.uniforms.brightness.value = sun.userData.sunLight.intensity / sunDayIntensity
 }
 
+function measureBrightness(){
+  renderer.setRenderTarget(miniImg)
+  renderer.render(scene, camera)
+  renderer.setRenderTarget(null)
+  const pixels = new Float32Array(64 * 36 * 4);
+  renderer.readRenderTargetPixels(miniImg, 0, 0, 64, 36, pixels)
+  console.log(pixels.length, pixels[4736])
+  return pixels
+}
 
 let lastTime = 0
 let k_brake = 0.1
