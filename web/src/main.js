@@ -16,8 +16,9 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e12)
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e13)
 const renderer = new THREE.WebGLRenderer({antialias: true, logarithmicDepthBuffer: true})
+const world = new THREE.Group()
 
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
@@ -45,14 +46,8 @@ const atmosphere = createAtmosphere(sunVector)
 
 earth.add(clouds)
 
-
 const stars = await createStars()
 const satellite = createSatellite()
-
-
-
-
-scene.add(stars, earth, atmosphere, satellite, sun)
 
 let omega = [0.02, 1.5, 0]
 function onKey(event) {
@@ -93,7 +88,7 @@ function pressSatellitefollow(){
   satellite.userData.marker.visible = !followOn
   if (followOn){
     orbitControls.minDistance = 0.5
-    camera.position.copy(satellite.position.clone().setLength(satellite.position.length() + 2))
+    camera.position.set(2, 2, 2)
   }else{
     orbitControls.target.set(0, 0, 0) 
     orbitControls.minDistance = 8000 * KM
@@ -122,7 +117,10 @@ for (let i = 0; i < 5545; i+=2){
 const pointsForm = new THREE.BufferGeometry().setFromPoints(points)
 const pointsSurface = new THREE.LineBasicMaterial({color: '#5588aa'})
 const orbitLineFromPoints = new THREE.LineLoop(pointsForm, pointsSurface)
-scene.add(orbitLineFromPoints)
+world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
+
+scene.add(world, stars)
+
 let lastTarget = null
 
 let sunDirection = [sunVector.x, sunVector.y, sunVector.z]
@@ -140,8 +138,13 @@ function animate(time){
   let next = step_orbit(r, v, dt * timeScale)
   r = next[0]
   v = next[1]
-  const oldSatellite_pos = satellite.position.clone()
+
   satellite.position.set(r[0] * SCALE, r[1] * SCALE, r[2] * SCALE)
+  if(followOn){
+    world.position.copy(satellite.position).negate()
+  } else{
+    world.position.set(0, 0, 0)
+  }
 
   const in_Shadow = is_in_shadow(r, sunDirection)
   if(in_Shadow){
@@ -192,12 +195,9 @@ function animate(time){
     M = [0, 0, 0]
   }
 
-  if(followOn){
-    const satelliteShift = satellite.position.clone().sub(oldSatellite_pos)
-    camera.position.add(satelliteShift)
-    orbitControls.target.copy(satellite.position)
-  }
+
   orbitControls.update()
+  stars.position.set(camera.position.x, camera.position.y, camera.position.z)
   let d_omega = calc_euler(omega, j, M)
   satellite.rotateX(omega[0] * dt)
   satellite.rotateY(omega[1] * dt)
