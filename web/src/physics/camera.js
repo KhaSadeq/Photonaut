@@ -1,0 +1,9 @@
+export function calc_ev100(aperture, time, iso){
+    const ev100 = Math.log2(aperture ** 2 / time * 100 / iso)
+    return ev100
+}
+
+export function calc_exposure(ev100){
+    const exposure = 1 / (1.2 * (2 ** ev100))
+    return exposure
+}

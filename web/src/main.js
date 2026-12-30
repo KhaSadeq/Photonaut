@@ -14,6 +14,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
+import { calc_ev100, calc_exposure } from './physics/camera.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e13)
@@ -122,7 +123,6 @@ world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
 scene.add(world, stars)
 
 let lastTarget = null
-
 let sunDirection = [sunVector.x, sunVector.y, sunVector.z]
 
 satellite.traverse(function (part) {
@@ -130,7 +130,6 @@ satellite.traverse(function (part) {
     part.userData.color = part.material.color.clone()
   }
 })
-
 
 function animate(time){
   let dt = (time - lastTime) / 1000
@@ -162,7 +161,6 @@ function animate(time){
       }
     })
   }
-
   const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
   const zAxis = satellite.position.clone().normalize()
   const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis)
