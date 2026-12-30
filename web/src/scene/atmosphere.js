@@ -9,7 +9,8 @@ const atmosphereForm = new THREE.SphereGeometry((EARTH_RADIUS + ATMOSPHERE_HEIGH
 export function createAtmosphere(sunDirection){
     const atmosphereSurface = new THREE.ShaderMaterial({
         transparent: true,
-        uniforms: {sunDirection: {value: sunDirection}}, 
+        uniforms: {sunDirection: {value: sunDirection}, 
+        brightness: {value: 1}},
         depthWrite: false,
         vertexShader: `
         #include <common>
@@ -30,6 +31,7 @@ export function createAtmosphere(sunDirection){
         varying vec3 vNormal;
         varying vec3 vPosition;
         uniform vec3 sunDirection;
+        uniform float brightness;
         varying vec3 vWorldNormal;
         void main() {
         vec3 arrow = normalize(vNormal);
@@ -38,7 +40,7 @@ export function createAtmosphere(sunDirection){
         float day = smoothstep(-0.17, 0.3, dot(normalize(vWorldNormal), sunDirection));
         float opacity = pow(rand, 3.0);
         #include <logdepthbuf_fragment>
-        gl_FragColor = vec4(0.3, 0.6, 1.0, opacity * day);
+        gl_FragColor = vec4(0.3 * brightness, 0.6 * brightness, 1.0 * brightness, opacity * day);
         }
         `
     })

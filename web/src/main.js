@@ -44,10 +44,8 @@ const sun = createSun()
 const iso = 400
 const exposureTime = 1 / 1000
 const aperture = 14
-const sunExposure = calc_exposure(calc_ev100(aperture, exposureTime, iso))
-sun.userData.sunLight.intensity = sunExposure * SUN_ILLUMINANCE
-
-
+let ev = calc_ev100(aperture, exposureTime, iso)
+const sunDayIntensity = calc_exposure(ev) * SUN_ILLUMINANCE
 
 const earth = createEarth()
 
@@ -58,7 +56,7 @@ const atmosphere = createAtmosphere(sunVector)
 earth.add(clouds)
 
 const stars = await createStars()
-stars.material.color.setScalar(STAR_LIGHT_E0 / calc_solid_angle(2, camera.fov, window.innerHeight) * sunExposure)
+updateExposure(ev)
 const satellite = createSatellite()
 
 let omega = [0.02, 1.5, 0]
@@ -87,6 +85,14 @@ function onKey(event) {
   if (event.key === 'c'){
     pressSatellitefollow()
   }
+  if (event.key === '+'){
+    ev = ev - 1
+    updateExposure(ev)
+  }
+  if (event.key === '-'){
+    ev = ev + 1
+    updateExposure(ev)
+  }
 }
 
 let brakeOn = false
@@ -107,6 +113,14 @@ function pressSatellitefollow(){
     camera.position.set(0, 0, 20000 * KM)
   }
 }
+
+function updateExposure(ev){
+  const sunExposure = calc_exposure(ev)
+  sun.userData.sunLight.intensity = Math.min(sunExposure * SUN_ILLUMINANCE, 10)
+  stars.material.color.setScalar(STAR_LIGHT_E0 / calc_solid_angle(2, camera.fov, window.innerHeight) * sunExposure)
+  atmosphere.material.uniforms.brightness.value = sun.userData.sunLight.intensity / sunDayIntensity
+}
+
 
 let lastTime = 0
 let k_brake = 0.1
