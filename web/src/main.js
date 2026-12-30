@@ -46,7 +46,7 @@ const atmosphere = createAtmosphere(sunVector)
 earth.add(clouds)
 
 
-const stars = createStars()
+const stars = await createStars()
 const satellite = createSatellite()
 
 

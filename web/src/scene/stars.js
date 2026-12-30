@@ -1,15 +1,25 @@
 import * as THREE from 'three'
 import {KM} from '../physics/constants'
+import { calc_magnitude, calc_light } from '../physics/stars'
 
-const starForm = new THREE.SphereGeometry(3.2e5 * KM, 6, 6)
-const starSurface = new THREE.MeshBasicMaterial({color: 'white'})
-
-export function createStars(){
-    const stars = new THREE.Group()
-    for (let i = 0; i < 1000; i++){
-    const star = new THREE.Mesh(starForm, starSurface)
-    star.position.randomDirection().setLength(4e8 * KM)
-    stars.add(star)
+export async  function  createStars(){
+    const response = await fetch('stars.json')
+    const starsPoints = await response.json()
+    let points = []
+    let colors = []
+    for(let i = 1; i < starsPoints.length; i++){
+        const star = new THREE.Vector3(starsPoints[i][0], starsPoints[i][2], -starsPoints[i][1])
+        const light = calc_light(calc_magnitude(starsPoints[i][4], starsPoints[i][3]))
+        colors.push(light * 5, light * 5, light * 5)
+        star.setLength(4e8 * KM)
+        points.push(star)
     }
-    return stars
+
+    
+    const starsForm  = new THREE.BufferGeometry().setFromPoints(points)
+    starsForm.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+    const starsMaterial = new THREE.PointsMaterial({color: 'white', size: 2, sizeAttenuation: false, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false})
+    const starsLineFromPoints = new THREE.Points(starsForm, starsMaterial)
+    return starsLineFromPoints
 }
+
