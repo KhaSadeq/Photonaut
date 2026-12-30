@@ -41,11 +41,17 @@ orbitControls.maxDistance = 100000 * KM
 
 // sun
 const sun = createSun()
-const iso = 400
-const exposureTime = 1 / 1000
-const aperture = 14
-let ev = calc_ev100(aperture, exposureTime, iso)
-const sunDayIntensity = calc_exposure(ev) * SUN_ILLUMINANCE
+const isoDay = 400
+const exposureTimeDay = 1 / 1000
+const apertureDay = 14
+const isoNight = 3200
+const exposureTimeNight = 1
+const apertureNight = 1.4
+let ev = calc_ev100(apertureDay, exposureTimeDay, isoDay)
+let evDay = ev
+let evNight = calc_ev100(apertureNight, exposureTimeNight, isoNight)
+const sunDayIntensity = calc_exposure(evDay) * SUN_ILLUMINANCE
+const sunNightIntensity = calc_exposure(evNight)
 
 const earth = createEarth()
 
@@ -56,7 +62,7 @@ const atmosphere = createAtmosphere(sunVector)
 earth.add(clouds)
 
 const stars = await createStars()
-updateExposure(ev)
+updateExposure(evDay, evNight)
 const satellite = createSatellite()
 
 let omega = [0.02, 1.5, 0]
@@ -85,13 +91,16 @@ function onKey(event) {
   if (event.key === 'c'){
     pressSatellitefollow()
   }
-  if (event.key === '+'){
+  if (event.key === '+' && hdrOn){
     ev = ev - 1
-    updateExposure(ev)
+    updateExposure(ev, ev)
   }
-  if (event.key === '-'){
+  if (event.key === '-' && hdrOn){
     ev = ev + 1
-    updateExposure(ev)
+    updateExposure(ev, ev)
+  }
+  if (event.key === 'h'){
+    pressHDR()
   }
 }
 
@@ -114,10 +123,21 @@ function pressSatellitefollow(){
   }
 }
 
-function updateExposure(ev){
+let hdrOn = true
+function pressHDR(){
+  hdrOn = !hdrOn
+  if(hdrOn){
+    updateExposure(evDay, evNight)
+  }else{
+    updateExposure(ev, ev)
+  }
+}
+
+function updateExposure(ev, evStars){
   const sunExposure = calc_exposure(ev)
+  const sunExposureStars = calc_exposure(evStars)
   sun.userData.sunLight.intensity = Math.min(sunExposure * SUN_ILLUMINANCE, 10)
-  stars.material.color.setScalar(STAR_LIGHT_E0 / calc_solid_angle(2, camera.fov, window.innerHeight) * sunExposure)
+  stars.material.color.setScalar(STAR_LIGHT_E0 / calc_solid_angle(2, camera.fov, window.innerHeight) * sunExposureStars)
   atmosphere.material.uniforms.brightness.value = sun.userData.sunLight.intensity / sunDayIntensity
 }
 
