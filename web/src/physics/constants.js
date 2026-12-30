@@ -7,3 +7,11 @@ export const SUN_RADIUS = 6.957e8
 export const SUN_DISTANCE = 1.496e11
 export const SCALE = 1
 export const KM = 1000 * SCALE
+//Units
+export const PLANCK = 6.62607015e-34 // Unit: J*s
+export const LIGHT_SPEED = 299792458 // Unit: m/s
+export const BOLTZMANN = 1.380649e-23 // Unit: J/K
+export const SUN_TEMPERATURE = 5772 // Unit: K
+export const WAVELENGTH_RED = 610e-9 // Unit: m
+export const WAVELENGTH_GREEN = 550e-9 // Unit: m
+export const WAVELENGTH_BLUE = 465e-9 // Unit: m
