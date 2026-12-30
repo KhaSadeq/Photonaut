@@ -30,5 +30,3 @@ export function calc_color(T){
     let blue = calc_ratio(K_BLUE, T)
     return [red / green, 1, blue / green]
 }
-console.log(K_RED, K_GREEN, K_BLUE)
-console.log(calc_color(3790))
