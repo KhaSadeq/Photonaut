@@ -7,3 +7,8 @@ export function calc_exposure(ev100){
     const exposure = 1 / (1.2 * (2 ** ev100))
     return exposure
 }
+
+export function calc_luminance(red, green, blue){
+    const y = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    return y
+}

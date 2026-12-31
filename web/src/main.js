@@ -14,7 +14,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
-import {calc_ev100, calc_exposure} from './physics/camera.js'
+import {calc_ev100, calc_exposure, calc_luminance} from './physics/camera.js'
 import {calc_solid_angle} from './physics/stars.js'
 
 const scene = new THREE.Scene()
@@ -145,13 +145,20 @@ function updateExposure(ev, evStars){
 }
 
 function measureBrightness(){
+  orbitLineFromPoints.visible = false
   renderer.setRenderTarget(miniImg)
   renderer.render(scene, camera)
   renderer.setRenderTarget(null)
+  orbitLineFromPoints.visible = true
   const pixels = new Float32Array(64 * 36 * 4);
   renderer.readRenderTargetPixels(miniImg, 0, 0, 64, 36, pixels)
-  console.log(pixels.length, pixels[4736])
-  return pixels
+  let luminance = 0
+  for (let i = 0; i < pixels.length; i += 4){
+     luminance += calc_luminance(pixels[i], pixels[i + 1], pixels[i + 2])
+  }
+  luminance = luminance / (64 * 36)
+  console.log('luminance:', luminance)
+  return luminance
 }
 
 let lastTime = 0
