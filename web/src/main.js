@@ -14,7 +14,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
-import {calc_ev100, calc_exposure, calc_luminance} from './physics/camera.js'
+import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev} from './physics/camera.js'
 import {calc_solid_angle} from './physics/stars.js'
 
 const scene = new THREE.Scene()
@@ -102,8 +102,10 @@ function onKey(event) {
   if (event.key === 'h'){
     pressHDR()
   }
-  if (event.key === 'm'){
-    measureBrightness()
+  if (event.key === 'm' && !hdrOn){
+    let brightness = measureBrightness()
+    ev = calc_target_ev(ev, brightness, 0.3)
+    updateExposure(ev, ev)
   }
 }
 

@@ -12,3 +12,8 @@ export function calc_luminance(red, green, blue){
     const y = 0.2126 * red + 0.7152 * green + 0.0722 * blue
     return y
 }
+
+export function calc_target_ev(ev, luminace, target){
+    const ev_new = ev + Math.log2(luminace / target)
+    return ev_new
+}
