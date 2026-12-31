@@ -104,7 +104,7 @@ function onKey(event) {
   }
   if (event.key === 'm' && !hdrOn){
     let brightness = measureBrightness()
-    ev = calc_target_ev(ev, brightness, 0.3)
+    ev = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.3), evNight, 18)
     updateExposure(ev, ev)
   }
 }

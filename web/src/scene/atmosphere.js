@@ -15,9 +15,9 @@ export function createAtmosphere(sunDirection){
         vertexShader: `
         #include <common>
         #include <logdepthbuf_pars_vertex>
-        varying vec3 vNormal;
-        varying vec3 vPosition;
-        varying vec3 vWorldNormal;
+        centroid varying vec3 vNormal;
+        centroid varying vec3 vPosition;
+        centroid varying vec3 vWorldNormal;
         void main() {
         vWorldNormal = normal;
         vNormal = normalMatrix * normal;
@@ -28,11 +28,11 @@ export function createAtmosphere(sunDirection){
         `,
         fragmentShader: `
         #include <logdepthbuf_pars_fragment>
-        varying vec3 vNormal;
-        varying vec3 vPosition;
+        centroid varying vec3 vNormal;
+        centroid varying vec3 vPosition;
         uniform vec3 sunDirection;
         uniform float brightness;
-        varying vec3 vWorldNormal;
+        centroid varying vec3 vWorldNormal;
         void main() {
         vec3 arrow = normalize(vNormal);
         vec3 view = normalize(-vPosition);
