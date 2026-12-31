@@ -3,9 +3,6 @@ import {ATMOSPHERE_HEIGHT, EARTH_RADIUS, SCALE} from '../physics/constants.js'
 
 const atmosphereForm = new THREE.SphereGeometry((EARTH_RADIUS + ATMOSPHERE_HEIGHT) * SCALE, 60, 60)
 
-
-
-
 export function createAtmosphere(sunDirection){
     const atmosphereSurface = new THREE.ShaderMaterial({
         transparent: true,
