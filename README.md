@@ -2,8 +2,8 @@
 
 A realistic space simulation in the browser, built on real physics, real sizes and real data. Right now it shows a satellite orbiting Earth under a sky of 119,625 real stars. The long-term goal: send your own probe on a journey and see what it sees.
 
+![Earth and stars in HDR mode](docs/HDREarthStars.png)
 ![Satellite tracking Earth and Sun](docs/sun-tracking.gif)
-![Real star positions and colors](docs/realStarPosAndColors.png)
 
 ## Features
 
@@ -18,6 +18,27 @@ A realistic space simulation in the browser, built on real physics, real sizes a
 - Clouds and atmosphere (visual only, not physically simulated yet)
 - 119,625 real stars with real direction, brightness and color
 - Earth's shadow: the satellite goes dark behind Earth
+- Physical camera: aperture, exposure time and ISO decide how bright the image is
+- Sunlight and starlight with real brightness values (sunlight: 133,000 lux)
+- Auto exposure that measures the image and adapts smoothly, with exposure compensation
+- Two view modes: HDR and real camera
+- 8K textures for Earth and clouds
+
+## Two ways to see
+
+**Real camera:** one exposure for the whole image, like a real photo. In
+daylight, Earth looks right but the stars disappear. On the night side, the
+camera adapts and the stars come out.
+
+![Earth through the real camera, no stars visible](docs/cameraEarth.png)
+
+**HDR (default):** Earth and stars are visible at the same time. No single
+photo could show this. It combines two exposures, like an HDR photo:
+
+| | Aperture | Exposure time | ISO |
+|---|---|---|---|
+| Earth | f/14 | 1/1000 s | 400 |
+| Stars | f/1.4 | 5 s | 3200 |
 
 ## Run it
 
@@ -29,8 +50,15 @@ npm install
 npm run dev
 ```
 
-Controls: W/S, A/D, Q/E to spin, B to turn the controller on or off, c to follow the satellite,
-mouse to look around
+| Key | What it does |
+|---|---|
+| Mouse | look around, scroll to zoom |
+| `w`/`s`, `a`/`d`, `q`/`e` | spin the satellite |
+| `b` | turn the attitude controller on or off |
+| `c` | follow the satellite |
+| `h` | switch between HDR and real camera |
+| `+` / `-` | make the image brighter or darker (real camera only) |
+| `o` | show or hide the orbit line |
 
 Python prototypes:
 
@@ -61,6 +89,12 @@ In every time step, the simulation:
 - Why a controller lags behind a moving target, and how feedforward solves that
 - How to calculate star colors from their temperature using Planck's law
 - Why star light of smaller stars and bigger stars add to each other and how it affects simulation if not handled
+- Why photos from space show no stars in daylight: Earth is so much brighter
+  that the exposure is far too short for them
+- How aperture, exposure time and ISO combine into one number, the exposure
+  value (EV), and how a camera picks it by itself
+- Why objects start to jitter far away from the origin, and how a floating
+  origin fixes that
 
 ## Roadmap
 
@@ -72,7 +106,7 @@ In every time step, the simulation:
 **v0.3.x: The path of light.** Where does the light come from, what happens
 to it on the way, and what arrives in the camera?
 
-- [ ] v0.3.2 A physical camera: aperture, exposure time, ISO
+- [x] v0.3.2 A physical camera: aperture, exposure time, ISO
 - [ ] v0.3.3 A realistic sun
 - [ ] v0.3.4 Night sky (optional)
 - [ ] v0.3.5 Real date and time
@@ -82,6 +116,7 @@ to it on the way, and what arrives in the camera?
 - [ ] v0.3.9 Earth by night (optional)
 - [ ] v0.3.10 Moon and eclipses (optional)
 - [ ] v0.3.11 Light on the satellite (optional)
+- [ ] v0.3.12 Lens flares (optional)
 - [ ] v0.3.13 Follow the light: click a point and see where its light came from
 - [ ] v0.3.14 Photo proof: compare the simulation with real photos
 
