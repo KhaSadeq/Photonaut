@@ -55,6 +55,7 @@ let ev = calc_ev100(apertureDay, exposureTimeDay, isoDay)
 let evDay = ev
 let evNight = calc_ev100(apertureNight, exposureTimeNight, isoNight)
 let evTarget = ev
+let kEv = 0
 const sunDayIntensity = calc_exposure(evDay) * SUN_ILLUMINANCE
 
 const earth = createEarth()
@@ -96,20 +97,16 @@ function onKey(event) {
     pressSatellitefollow()
   }
   if (event.key === '+' && !hdrOn){
-    ev = ev - 1
-    updateExposure(ev, ev)
+    kEv = THREE.MathUtils.clamp(kEv - 1, -12, 12)
   }
   if (event.key === '-' && !hdrOn){
-    ev = ev + 1
-    updateExposure(ev, ev)
+    kEv = THREE.MathUtils.clamp(kEv + 1, -12, 12)
   }
   if (event.key === 'h'){
     pressHDR()
   }
-  if (event.key === 'm' && !hdrOn){
-    let brightness = measureBrightness()
-    ev = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.3), evNight, 18)
-    updateExposure(ev, ev)
+  if (event.key === 'o'){
+    pressShowOrbitLine()
   }
 }
 
@@ -195,6 +192,11 @@ for (let i = 0; i < 5545; i+=2){
 const pointsForm = new THREE.BufferGeometry().setFromPoints(points)
 const pointsSurface = new THREE.LineBasicMaterial({color: '#5588aa'})
 const orbitLineFromPoints = new THREE.LineLoop(pointsForm, pointsSurface)
+
+let showOrbitLine = false
+function pressShowOrbitLine(){
+  showOrbitLine = !showOrbitLine
+}
 world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
 
 scene.add(world, stars)
@@ -289,14 +291,14 @@ function animate(time){
   evTimer += dt
   if(evTimer > 0.2){
     let brightness = measureBrightness()
-    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.4), evNight, 18)
+    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.4), evNight, 18) + kEv
 
     evTimer = 0
   }
   ev = calc_smooth_ev(ev, evTarget, dt, 0.7)
   updateExposure(ev, ev)
   }
-
+  orbitLineFromPoints.visible = showOrbitLine
   composer.render()
 }
 
