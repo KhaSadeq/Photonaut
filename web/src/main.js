@@ -152,13 +152,15 @@ function measureBrightness(){
   orbitLineFromPoints.visible = true
   const pixels = new Float32Array(64 * 36 * 4);
   renderer.readRenderTargetPixels(miniImg, 0, 0, 64, 36, pixels)
-  let luminance = 0
+  let luminances = []
   for (let i = 0; i < pixels.length; i += 4){
-     luminance += calc_luminance(pixels[i], pixels[i + 1], pixels[i + 2])
+    let tmp = calc_luminance(pixels[i], pixels[i + 1], pixels[i + 2])
+    luminances.push(tmp)
   }
-  luminance = luminance / (64 * 36)
-  console.log('luminance:', luminance)
-  return luminance
+  luminances.sort((a, b) => a - b)
+  let spot = Math.floor(0.99 * luminances.length)
+
+  return luminances[spot]
 }
 
 let lastTime = 0
