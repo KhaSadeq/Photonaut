@@ -149,10 +149,14 @@ function updateExposure(ev, evStars){
 
 function measureBrightness(){
   orbitLineFromPoints.visible = false
+  stars.visible = false
+  satellite.userData.marker.visible = false
   renderer.setRenderTarget(miniImg)
   renderer.render(scene, camera)
   renderer.setRenderTarget(null)
   orbitLineFromPoints.visible = true
+  stars.visible = true
+  satellite.userData.marker.visible = !followOn  
   const pixels = new Float32Array(64 * 36 * 4);
   renderer.readRenderTargetPixels(miniImg, 0, 0, 64, 36, pixels)
   let luminances = []
@@ -161,7 +165,7 @@ function measureBrightness(){
     luminances.push(tmp)
   }
   luminances.sort((a, b) => a - b)
-  let spot = Math.floor(0.99 * luminances.length)
+  let spot = Math.floor(0.999 * luminances.length)
 
   return luminances[spot]
 }
@@ -195,10 +199,11 @@ scene.add(world, stars)
 let lastTarget = null
 let sunDirection = [sunVector.x, sunVector.y, sunVector.z]
 let evTimer = 0
+const shadowSatelitMaterial = new THREE.MeshBasicMaterial({color: 'black'})
 
 satellite.traverse(function (part) {
   if (part.isMesh) {
-    part.userData.color = part.material.color.clone()
+    part.userData.material = part.material.clone()
   }
 })
 
@@ -220,7 +225,7 @@ function animate(time){
   if(in_Shadow){
     satellite.traverse(function (part) {
       if (part.isMesh) {
-        part.material.color.set('black')
+        part.material = shadowSatelitMaterial
       }
     })
     satellite.userData.marker.material.color.set('deepskyblue')
@@ -228,11 +233,12 @@ function animate(time){
     satellite.userData.marker.material.color.set('orangered')
     satellite.traverse(function (part) {
       if (part.isMesh) {
-        part.material.color.set(part.userData.color)
+        part.material = part.userData.material
       }
     })
   }
-  const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
+
+   const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
   const zAxis = satellite.position.clone().normalize()
   const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis)
   let target = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis))
@@ -280,7 +286,7 @@ function animate(time){
   evTimer += dt
   if(evTimer > 0.2){
     let brightness = measureBrightness()
-    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.3), evNight, 18)
+    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.4), evNight, 18)
 
     evTimer = 0
   }
