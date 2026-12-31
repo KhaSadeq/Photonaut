@@ -17,3 +17,8 @@ export function calc_target_ev(ev, luminace, target){
     const ev_new = ev + Math.log2(luminace / target)
     return ev_new
 }
+
+export function calc_smooth_ev(ev, target, dt, tau){
+    const ev_new = ev + (target - ev) * (1 - Math.exp(-dt / tau))
+    return ev_new
+}

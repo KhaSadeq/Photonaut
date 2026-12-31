@@ -14,7 +14,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
-import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev} from './physics/camera.js'
+import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev, calc_smooth_ev} from './physics/camera.js'
 import {calc_solid_angle} from './physics/stars.js'
 
 const scene = new THREE.Scene()
@@ -51,6 +51,7 @@ const apertureNight = 1.4
 let ev = calc_ev100(apertureDay, exposureTimeDay, isoDay)
 let evDay = ev
 let evNight = calc_ev100(apertureNight, exposureTimeNight, isoNight)
+let evTarget = ev
 const sunDayIntensity = calc_exposure(evDay) * SUN_ILLUMINANCE
 
 const earth = createEarth()
@@ -176,6 +177,7 @@ let timeScale = 100
 let points = []
 let line_r = r
 let line_v = v
+
 for (let i = 0; i < 5545; i+=2){
   let next = step_orbit(line_r, line_v, 2)
   line_r = next[0]
@@ -192,6 +194,7 @@ scene.add(world, stars)
 
 let lastTarget = null
 let sunDirection = [sunVector.x, sunVector.y, sunVector.z]
+let evTimer = 0
 
 satellite.traverse(function (part) {
   if (part.isMesh) {
@@ -273,6 +276,18 @@ function animate(time){
   lastTarget = target
 
   earth.rotateY(EARTH_RATE * timeScale * dt)
+  if(!hdrOn){
+  evTimer += dt
+  if(evTimer > 0.2){
+    let brightness = measureBrightness()
+    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.3), evNight, 18)
+
+    evTimer = 0
+  }
+  ev = calc_smooth_ev(ev, evTarget, dt, 0.7)
+  updateExposure(ev, ev)
+  }
+
   composer.render()
 }
 
