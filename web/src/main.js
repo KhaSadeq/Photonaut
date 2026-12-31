@@ -23,6 +23,9 @@ const renderer = new THREE.WebGLRenderer({antialias: true, logarithmicDepthBuffe
 const miniImg = new THREE.WebGLRenderTarget(64, 36, {type: THREE.FloatType})
 const world = new THREE.Group()
 
+THREE.ShaderChunk.normal_pars_vertex = THREE.ShaderChunk.normal_pars_vertex.replace('varying vec3 vNormal', 'centroid varying vec3 vNormal')
+THREE.ShaderChunk.normal_pars_fragment = THREE.ShaderChunk.normal_pars_fragment.replace('varying vec3 vNormal', 'centroid varying vec3 vNormal')
+
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
 renderer.toneMapping = THREE.ACESFilmicToneMapping
