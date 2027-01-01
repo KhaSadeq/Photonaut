@@ -8,14 +8,16 @@ import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
 import {is_in_shadow} from './physics/shadow.js'
-import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0} from './physics/constants.js'
+import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, WAVELENGTH_GREEN} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
-import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev, calc_smooth_ev} from './physics/camera.js'
+import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev, calc_smooth_ev, calc_aperture_diameter} from './physics/camera.js'
 import {calc_solid_angle} from './physics/stars.js'
+import {calc_spike_width, calc_spike_luminance} from './physics/diffraction.js'
+import {createGlare} from './scene/glare.js'
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1e13)
@@ -69,6 +71,7 @@ earth.add(clouds)
 const stars = await createStars()
 updateExposure(evDay, evNight)
 const satellite = createSatellite()
+
 
 let omega = [0.02, 1.5, 0]
 function onKey(event) {
@@ -197,9 +200,11 @@ let showOrbitLine = false
 function pressShowOrbitLine(){
   showOrbitLine = !showOrbitLine
 }
-world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
+const glare = createGlare()
 
-scene.add(world, stars)
+
+world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
+scene.add(world, stars, glare)
 
 let lastTarget = null
 let sunDirection = [sunVector.x, sunVector.y, sunVector.z]
@@ -277,6 +282,9 @@ function animate(time){
 
 
   orbitControls.update()
+  glare.quaternion.copy(camera.quaternion)
+  glare.position.copy(camera.position).add(sunVector)
+
   stars.position.set(camera.position.x, camera.position.y, camera.position.z)
   let d_omega = calc_euler(omega, j, M)
   satellite.rotateX(omega[0] * dt)
@@ -301,7 +309,11 @@ function animate(time){
   orbitLineFromPoints.visible = showOrbitLine
   composer.render()
 }
-
+const D = calc_aperture_diameter(camera.fov, apertureDay)
+const w = calc_spike_width(D, WAVELENGTH_GREEN)
+const L = calc_spike_luminance(3 * Math.PI / 180, w)
+console.log(w, L)
+console.log(L * calc_exposure(evDay))
 window.addEventListener('keydown', onKey)
 renderer.setAnimationLoop(animate)
 
