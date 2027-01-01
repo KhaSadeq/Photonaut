@@ -22,3 +22,11 @@ export function calc_smooth_ev(ev, target, dt, tau){
     const ev_new = ev + (target - ev) * (1 - Math.exp(-dt / tau))
     return ev_new
 }
+
+export function calc_aperture_diameter(fov, aperture){
+    const fov_rad = fov * Math.PI / 180
+    const h = 0.024
+    const f = h / (2 * Math.tan(fov_rad / 2))
+    const D = f / aperture
+    return D
+}
