@@ -5,6 +5,7 @@ imgSize = 1024
 imgRad = 32
 n = 6
 N = 20
+C = 0.0225
 pixels = np.arange(-512, 512)
 x, y = np.meshgrid(pixels, pixels)
 
@@ -35,4 +36,11 @@ imgStack = np.dstack([red, green, blue])
 logC = np.log10(imgStack / imgStack.max() + 1e-10)
 pl.imshow(np.clip((logC + 7) / 7, 0, 1))
 
+pl.show()
+
+r = np.arange(1, 512)
+ray = green[512, 513:]
+u = C / r**2
+pl.loglog(r, ray)
+pl.loglog(r, u)
 pl.show()
