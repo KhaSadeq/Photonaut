@@ -3,7 +3,7 @@ import { SUN_DISTANCE, SUN_RADIUS } from '../physics/constants'
 
 
 export function createGlare(strength){
-    const glareForm = new THREE.PlaneGeometry(2, 2)
+    const glareForm = new THREE.PlaneGeometry(8, 9)
 
     const starMaps = {}
 
@@ -24,7 +24,8 @@ export function createGlare(strength){
         uniforms: {
             strength: {value: strength}, 
             sunSize: {value: SUN_RADIUS / SUN_DISTANCE},
-            starMap: {value: starMaps[7]}},
+            starMap: {value: starMaps[7]},
+            scatter: {value: 0}},
         vertexShader: `
         varying vec2 vPos;
         void main() {
@@ -37,6 +38,7 @@ export function createGlare(strength){
         uniform float strength;
         uniform float sunSize;
         uniform sampler2D starMap;
+        uniform float scatter;
         void main() {
             float r = max(length(vPos), 0.00001);
             float theta = atan(r);
@@ -44,6 +46,8 @@ export function createGlare(strength){
             vec3 p = texture2D(starMap, uv).rgb;
             float t = max(theta, sunSize);
             vec3 brightness = p * p * strength / (t * t);
+            vec3 L = scatter / pow(t, 2.5) * vec3(0.89, 1.0, 1.16);
+            brightness = brightness + L;
             brightness = min(brightness, 10000.0);
             gl_FragColor = vec4(vec3(brightness), 1.0);
         }

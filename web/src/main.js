@@ -8,11 +8,10 @@ import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
 import {calc_sun_visibility, is_in_shadow} from './physics/shadow.js'
-import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, WAVELENGTH_GREEN, GLARE_SCALE} from './physics/constants.js'
+import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, WAVELENGTH_GREEN, GLARE_SCALE, SCATTER_SCALE} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev, calc_smooth_ev, calc_aperture_diameter} from './physics/camera.js'
 import {calc_solid_angle} from './physics/stars.js'
@@ -30,14 +29,13 @@ THREE.ShaderChunk.normal_pars_fragment = THREE.ShaderChunk.normal_pars_fragment.
 
 scene.background = new THREE.Color('black')
 renderer.setSize(window.innerWidth, window.innerHeight)
-renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMapping = THREE.LinearToneMapping
 const renderTarget = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {type: THREE.HalfFloatType, samples: 4})
 document.body.appendChild(renderer.domElement)
 camera.position.z = 20000 * KM
 
 const composer = new EffectComposer(renderer, renderTarget)
 composer.addPass(new RenderPass(scene, camera))
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.03, 0.1, 1))
 composer.addPass(new OutputPass())
 
 
@@ -320,6 +318,7 @@ function animate(time){
   const glareStrength = SUN_ILLUMINANCE * GLARE_SCALE[lenses[lensIndex]]
 
   glare.material.uniforms.strength.value = glareStrength * glareVisibility * exposureGlare * apertureStrength
+  glare.material.uniforms.scatter.value = SUN_ILLUMINANCE * SCATTER_SCALE * exposureGlare * glareVisibility
 
 
   stars.position.set(camera.position.x, camera.position.y, camera.position.z)
@@ -336,7 +335,7 @@ function animate(time){
   evTimer += dt
   if(evTimer > 0.2){
     let brightness = measureBrightness()
-    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.4), evNight, 18) + kEv
+    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.7), evNight, 18) + kEv
 
     evTimer = 0
   }
