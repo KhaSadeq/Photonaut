@@ -12,12 +12,22 @@ dx = 0.5e-6
 pixels = np.arange(-imgSize // 2, imgSize // 2) * dx
 x, y = np.meshgrid(pixels, pixels)
 randomDice = np.random.default_rng(0)
-bladeOffset = randomDice.normal(0, 0.012,n)
+bladeOffset = randomDice.normal(0, 0.012, n)
 bladeTilt = randomDice.normal(0, np.radians(0.8), n)
 bladeCurve = randomDice.uniform(4, 8, n)
 bladeRoughRdm = randomDice.normal(0, 3e-4, (n, 2000))
 bladeRough = np.cumsum(bladeRoughRdm, axis=1)
 edgePos = np.linspace(-1.3, 1.3, 2000)
+
+scratches = 16
+scratchAngle = randomDice.uniform(0, np.pi, scratches)
+scratchX = randomDice.uniform(-0.7 * imgRad, 0.7 * imgRad, scratches)
+scratchY = randomDice.uniform(-0.7 * imgRad, 0.7 * imgRad, scratches)
+scratchWidth = randomDice.uniform(0.5e-6, 1.4e-6, scratches)
+scratchLength = randomDice.uniform(0.06 * imgRad, 0.35 * imgRad, scratches)
+scratchDark = randomDice.uniform(0.3, 0.8, scratches)
+
+
 
 def calc_psf(radius, blades):
     aperture = np.ones(x.shape, dtype=bool)
@@ -32,7 +42,12 @@ def calc_psf(radius, blades):
         B = R * bladeCurve[k]
         aperture = aperture & (u <= R - v**2 / (2 * B) + radius * np.interp(v / radius, edgePos, bladeRough[k]))
 
-
+    for k in range(scratches):
+        u = (x - scratchX[k]) * np.cos(scratchAngle[k]) + (y - scratchY[k]) * np.sin(scratchAngle[k])
+        v = -(x - scratchX[k]) * np.sin(scratchAngle[k]) + (y - scratchY[k]) * np.cos(scratchAngle[k])
+        onScratch = (np.abs(u) < scratchWidth[k] / 2) & (np.abs(v) < scratchLength[k] / 2)
+        aperture = aperture * (1 - scratchDark[k] * onScratch)
+        
     fftA = np.fft.fftshift(np.fft.fft2(aperture))
 
     i = (np.abs(fftA)**2) / (np.abs(fftA)**2).sum()
