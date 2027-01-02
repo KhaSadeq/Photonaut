@@ -319,7 +319,7 @@ function animate(time){
 
   const angleSun  = sunVector.angleTo(camera.getWorldDirection(new THREE.Vector3()))
   let evMin = evNight
-  if(glareVisibility > 0 &&  angleSun < 75 * Math.PI / 180){
+  if(glareVisibility > 0 &&  angleSun < 90 * Math.PI / 180){
     evMin = evDay
   }else{
     evMin = evNight
