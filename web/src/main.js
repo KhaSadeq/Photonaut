@@ -120,8 +120,7 @@ function pressBrakes(){
 
 let followOn = false
 function pressSatellitefollow(){
-  followOn = !followOn
-  satellite.userData.marker.visible = !followOn
+  followOn = !followO
   if (followOn){
     orbitControls.minDistance = 0.5
     camera.position.set(2, 2, 2)
@@ -161,9 +160,10 @@ function measureBrightness(){
   renderer.setRenderTarget(null)
 
   orbitLineFromPoints.visible = true
+  
   stars.visible = true
   glare.visible = true
-  satellite.userData.marker.visible = !followOn  
+  satellite.userData.marker.visible = !followOn
   const pixels = new Float32Array(64 * 36 * 4);
   renderer.readRenderTargetPixels(miniImg, 0, 0, 64, 36, pixels)
   let luminances = []
@@ -322,6 +322,7 @@ function animate(time){
   updateExposure(ev, ev)
   }
   orbitLineFromPoints.visible = showOrbitLine
+  satellite.userData.marker.visible = !followOn && showOrbitLine 
   composer.render()
 }
 
