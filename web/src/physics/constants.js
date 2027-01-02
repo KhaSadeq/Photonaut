@@ -6,7 +6,6 @@ export const CLOUD_HEIGHT = 10e3
 export const STAR_LIGHT_E0 = 2.54e-6 // Unit: Lux(lx)
 export const SCALE = 1
 export const KM = 1000 * SCALE
-export const SPIKE_CONSTANT = 0.008
 // Sun
 export const SUN_RADIUS = 6.957e8
 export const SUN_DISTANCE = 1.496e11

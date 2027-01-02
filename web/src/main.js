@@ -8,14 +8,13 @@ import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
 import {calc_sun_visibility, is_in_shadow} from './physics/shadow.js'
-import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, WAVELENGTH_GREEN, GLARE_SCALE, SCATTER_SCALE} from './physics/constants.js'
+import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, GLARE_SCALE, SCATTER_SCALE} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
-import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev, calc_smooth_ev, calc_aperture_diameter} from './physics/camera.js'
+import {calc_ev100, calc_exposure, calc_luminance, calc_target_ev, calc_smooth_ev} from './physics/camera.js'
 import {calc_solid_angle} from './physics/stars.js'
-import {calc_spike_width, calc_spike_luminance} from './physics/diffraction.js'
 import {createGlare} from './scene/glare.js'
 
 const scene = new THREE.Scene()
@@ -217,9 +216,6 @@ let showOrbitLine = false
 function pressShowOrbitLine(){
   showOrbitLine = !showOrbitLine
 }
-
-const D = calc_aperture_diameter(camera.fov, apertureDay)
-const w = calc_spike_width(D, WAVELENGTH_GREEN, 7)
 
 const glare = createGlare(0)
 const lenses = [5, 7, 9]

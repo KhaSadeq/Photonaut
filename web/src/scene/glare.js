@@ -3,7 +3,7 @@ import { SUN_DISTANCE, SUN_RADIUS } from '../physics/constants'
 
 
 export function createGlare(strength){
-    const glareForm = new THREE.PlaneGeometry(8, 9)
+    const glareForm = new THREE.PlaneGeometry(8, 8)
 
     const starMaps = {}
 
