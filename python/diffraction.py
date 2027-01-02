@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as pl
+from scipy.ndimage import map_coordinates
 
 imgSize = 2048
 imgRad = 1.035e-3
@@ -35,11 +36,15 @@ def calc_psf(radius, blades):
 
     i = (np.abs(fftA)**2) / (np.abs(fftA)**2).sum()
     return i
+pixelsp = np.arange(-imgSize // 2, imgSize // 2)
+psf550 = calc_psf(imgRad, n)
+px, py = np.meshgrid(pixelsp, pixelsp)
 
 def calc_band(start, end):
     total = 0
     for i in np.linspace(start, end, N):
-        total += calc_psf((imgRad * 550) / i, n)
+        s = 550 / i
+        total += map_coordinates(psf550, [imgSize // 2 + py * s, imgSize // 2 + px * s], order = 1) * s**2
     return total / N
 
 
