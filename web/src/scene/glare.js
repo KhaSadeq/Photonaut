@@ -4,6 +4,10 @@ import { SUN_DISTANCE, SUN_RADIUS } from '../physics/constants'
 
 export function createGlare(strength){
     const glareForm = new THREE.PlaneGeometry(2, 2)
+    const glarePng = new THREE.TextureLoader().load('glare7.png')
+    glarePng.generateMipmaps = false
+    glarePng.minFilter = THREE.LinearFilter
+
     const glareMaterial = new THREE.ShaderMaterial({
         transparent: true, 
         depthWrite: false, 
@@ -11,7 +15,8 @@ export function createGlare(strength){
         blending: THREE.AdditiveBlending,
         uniforms: {
             strength: {value: strength}, 
-            sunSize: {value: SUN_RADIUS / SUN_DISTANCE}},
+            sunSize: {value: SUN_RADIUS / SUN_DISTANCE},
+            starMap: {value: glarePng}},
         vertexShader: `
         varying vec2 vPos;
         void main() {
@@ -23,19 +28,14 @@ export function createGlare(strength){
         varying vec2 vPos;
         uniform float strength;
         uniform float sunSize;
+        uniform sampler2D starMap;
         void main() {
-            float brightness = 0.0;
-            for (int k = 0; k < 7; k++){
-                float alpha = (float(k) * 2.0 * 3.14159265) / 7.0;
-                float along = vPos.x * cos(alpha) + vPos.y * sin(alpha);
-                float theta = max(abs(along), sunSize);
-                float across = -vPos.x * sin(alpha) + vPos.y * cos(alpha);
-                if( abs(across) < sunSize){
-                    float q = across / sunSize;
-                    float P = 1.273 * sqrt(1.0 - q * q);
-                    brightness = brightness + P * (strength / (theta * theta));
-                }
-            }
+            float r = max(length(vPos), 0.00001);
+            float theta = atan(r);
+            vec2 uv = 0.5 + vPos / r * theta / (2.0 * 0.4852);
+            vec3 p = texture2D(starMap, uv).rgb;
+            float t = max(theta, sunSize);
+            vec3 brightness = p * p * strength / (t * t);
             brightness = min(brightness, 10000.0);
             gl_FragColor = vec4(vec3(brightness), 1.0);
         }

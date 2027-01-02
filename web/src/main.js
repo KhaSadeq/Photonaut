@@ -8,7 +8,7 @@ import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
 import {calc_sun_visibility, is_in_shadow} from './physics/shadow.js'
-import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, WAVELENGTH_GREEN} from './physics/constants.js'
+import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, WAVELENGTH_GREEN, GLARE_SCALE} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js'
@@ -208,7 +208,7 @@ function pressShowOrbitLine(){
 const D = calc_aperture_diameter(camera.fov, apertureDay)
 const w = calc_spike_width(D, WAVELENGTH_GREEN, 7)
 
-const glareStrength = calc_spike_luminance(1, w)
+const glareStrength = SUN_ILLUMINANCE * GLARE_SCALE
 const glare = createGlare(glareStrength)
 
 
