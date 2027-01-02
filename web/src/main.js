@@ -119,6 +119,16 @@ function onKey(event) {
 }
 }
 
+function onResize(){
+  camera.aspect = window.innerWidth / window.innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(window.innerWidth, window.innerHeight)
+  composer.setSize(window.innerWidth, window.innerHeight)
+  if(hdrOn){
+    updateExposure(evDay, evNight)
+  }
+}
+
 let brakeOn = false
 function pressBrakes(){
   brakeOn = !brakeOn
@@ -355,5 +365,6 @@ function animate(time){
 
 
 window.addEventListener('keydown', onKey)
+window.addEventListener('resize', onResize)
 renderer.setAnimationLoop(animate)
 
