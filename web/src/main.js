@@ -114,6 +114,9 @@ function onKey(event) {
   if (event.key === 'f'){
     pressAperture()
   }
+  if (event.key === 't'){
+  timeScale = timeScale === 100 ? 5 : 100  
+}
 }
 
 let brakeOn = false
