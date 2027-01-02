@@ -317,6 +317,13 @@ function animate(time){
   glare.material.uniforms.scatter.value = SUN_ILLUMINANCE * SCATTER_SCALE * exposureGlare * glareVisibility
 
 
+  const angleSun  = sunVector.angleTo(camera.getWorldDirection(new THREE.Vector3()))
+  let evMin = evNight
+  if(glareVisibility > 0 &&  angleSun < 75 * Math.PI / 180){
+    evMin = evDay
+  }else{
+    evMin = evNight
+  }
   stars.position.set(camera.position.x, camera.position.y, camera.position.z)
   let d_omega = calc_euler(omega, j, M)
   satellite.rotateX(omega[0] * dt)
@@ -331,7 +338,7 @@ function animate(time){
   evTimer += dt
   if(evTimer > 0.2){
     let brightness = measureBrightness()
-    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.7), evNight, 18) + kEv
+    evTarget = THREE.MathUtils.clamp(calc_target_ev(ev, brightness, 0.7), evMin, 18) + kEv
 
     evTimer = 0
   }
