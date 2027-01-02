@@ -202,7 +202,7 @@ function pressShowOrbitLine(){
 }
 
 const D = calc_aperture_diameter(camera.fov, apertureDay)
-const w = calc_spike_width(D, WAVELENGTH_GREEN)
+const w = calc_spike_width(D, WAVELENGTH_GREEN, 7)
 
 const glare = createGlare(calc_spike_luminance(1, w) * calc_exposure(evDay))
 

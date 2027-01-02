@@ -25,8 +25,8 @@ export function createGlare(strength){
         uniform float sunSize;
         void main() {
             float brightness = 0.0;
-            for (int k = 0; k < 3; k++){
-                float alpha = (float(k) * 3.14159265) / 3.0;
+            for (int k = 0; k < 7; k++){
+                float alpha = (float(k) * 2.0 * 3.14159265) / 7.0;
                 float along = vPos.x * cos(alpha) + vPos.y * sin(alpha);
                 float theta = max(abs(along), sunSize);
                 float across = -vPos.x * sin(alpha) + vPos.y * cos(alpha);
