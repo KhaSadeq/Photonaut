@@ -7,7 +7,7 @@ import {createSun} from './scene/sun.js'
 import {createSatellite} from './scene/satellite.js'
 import {createAtmosphere} from './scene/atmosphere.js'
 import {createClouds} from './scene/clouds.js'
-import {is_in_shadow} from './physics/shadow.js'
+import {calc_sun_visibility, is_in_shadow} from './physics/shadow.js'
 import {SCALE, EARTH_RATE, KM, SUN_ILLUMINANCE, STAR_LIGHT_E0, WAVELENGTH_GREEN} from './physics/constants.js'
 import {step_orbit} from './physics/orbit.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
@@ -204,7 +204,8 @@ function pressShowOrbitLine(){
 const D = calc_aperture_diameter(camera.fov, apertureDay)
 const w = calc_spike_width(D, WAVELENGTH_GREEN, 7)
 
-const glare = createGlare(calc_spike_luminance(1, w) * calc_exposure(evDay))
+const glareStrength = calc_spike_luminance(1, w) * calc_exposure(evDay)
+const glare = createGlare(glareStrength)
 
 
 world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
@@ -252,7 +253,7 @@ function animate(time){
     })
   }
 
-   const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
+  const yAxis = new THREE.Vector3().crossVectors(satellite.position, sun.position).normalize()
   const zAxis = satellite.position.clone().normalize()
   const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis)
   let target = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis))
@@ -288,6 +289,11 @@ function animate(time){
   orbitControls.update()
   glare.quaternion.copy(camera.quaternion)
   glare.position.copy(camera.position).add(sunVector)
+  const toEarth = world.position.clone().sub(camera.position)
+  const phi = sunVector.angleTo(toEarth)
+  const glareVisibility = calc_sun_visibility(phi, toEarth.length())
+  glare.material.uniforms.strength.value = glareStrength * glareVisibility
+
 
   stars.position.set(camera.position.x, camera.position.y, camera.position.z)
   let d_omega = calc_euler(omega, j, M)

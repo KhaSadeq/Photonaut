@@ -1,4 +1,4 @@
-import { EARTH_RADIUS } from './constants'
+import { EARTH_RADIUS, SUN_DISTANCE, SUN_RADIUS } from './constants'
 
 export function is_in_shadow(r, s){
     const along = r[0] * s[0] + r[1] * s[1] + r[2] * s[2]
@@ -7,3 +7,8 @@ export function is_in_shadow(r, s){
     return along < 0 && side_length < EARTH_RADIUS
 }
 
+export function calc_sun_visibility(angle, distance){
+    const alpha = Math.asin(EARTH_RADIUS / distance)
+    const V = (angle - alpha + (SUN_RADIUS / SUN_DISTANCE)) / (2 * SUN_RADIUS / SUN_DISTANCE)
+    return Math.min(Math.max(V, 0), 1)
+}
