@@ -114,6 +114,9 @@ function onKey(event) {
   if (event.key === 'l'){
     pressLens()
   }
+  if (event.key === 'f'){
+    pressAperture()
+  }
 }
 
 let brakeOn = false
@@ -147,6 +150,10 @@ function pressHDR(){
 function pressLens(){
   lensIndex = (lensIndex + 1) % 3
   glare.material.uniforms.starMap.value = glare.userData.starMaps[lenses[lensIndex]]
+}
+
+function pressAperture(){
+  apertureIndex = (apertureIndex + 1) % apertures.length
 }
 
 function updateExposure(ev, evStars){
@@ -219,6 +226,8 @@ const w = calc_spike_width(D, WAVELENGTH_GREEN, 7)
 const glare = createGlare(0)
 const lenses = [5, 7, 9]
 let lensIndex = 1
+const apertures = [1.4, 2.8, 5.6, 14, 22]
+let apertureIndex = 3
 
 
 
@@ -307,8 +316,10 @@ function animate(time){
   const phi = sunVector.angleTo(toEarth)
   const glareVisibility = calc_sun_visibility(phi, toEarth.length())
   const exposureGlare = hdrOn ? calc_exposure(evDay) : calc_exposure(ev)
+  const apertureStrength = apertures[apertureIndex] / apertureDay
   const glareStrength = SUN_ILLUMINANCE * GLARE_SCALE[lenses[lensIndex]]
-  glare.material.uniforms.strength.value = glareStrength * glareVisibility * exposureGlare
+
+  glare.material.uniforms.strength.value = glareStrength * glareVisibility * exposureGlare * apertureStrength
 
 
   stars.position.set(camera.position.x, camera.position.y, camera.position.z)
