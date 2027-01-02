@@ -1,12 +1,13 @@
 import numpy as np
 import matplotlib.pyplot as pl
 
-imgSize = 1024
-imgRad = 32
-n = 6
+imgSize = 2048
+imgRad = 1.035e-3
+n = 7
 N = 20
-C = 0.0225
-pixels = np.arange(-512, 512)
+C = 0.007
+dx = 2e-6
+pixels = np.arange(-imgSize // 2, imgSize // 2) * dx
 x, y = np.meshgrid(pixels, pixels)
 
 
@@ -33,14 +34,15 @@ red = calc_band(600, 700)
 blue = calc_band(400, 500)
 green = calc_band(500, 600)
 imgStack = np.dstack([red, green, blue])
-logC = np.log10(imgStack / imgStack.max() + 1e-10)
-pl.imshow(np.clip((logC + 7) / 7, 0, 1))
+logC = np.log10(imgStack / imgStack.max() + 1e-12)
+pl.imshow(np.clip((logC + 9) / 9, 0, 1))
 
 pl.show()
 
-r = np.arange(1, 512)
-ray = green[512, 513:]
+r = np.arange(1, imgSize // 2)
+ray = green[imgSize // 2, imgSize // 2 + 1:]
 u = C / r**2
+print((ray * r**2)[100:300].mean())
 pl.loglog(r, ray)
 pl.loglog(r, u)
 pl.show()
