@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as pl
 from scipy.ndimage import map_coordinates
+from scipy.signal import fftconvolve
 
 imgSize = 8192
 imgRad = 1.035e-3
@@ -8,6 +9,8 @@ n = 7
 N = 10
 C = 0.007
 dx = 0.5e-6
+E = 133000
+H = 1.7e-5
 
 pixels = np.arange(-imgSize // 2, imgSize // 2) * dx
 x, y = np.meshgrid(pixels, pixels)
@@ -26,8 +29,6 @@ scratchY = randomDice.uniform(-0.7 * imgRad, 0.7 * imgRad, scratches)
 scratchWidth = randomDice.uniform(0.5e-6, 1.4e-6, scratches)
 scratchLength = randomDice.uniform(0.06 * imgRad, 0.35 * imgRad, scratches)
 scratchDark = randomDice.uniform(0.3, 0.8, scratches)
-
-
 
 def calc_psf(radius, blades):
     aperture = np.ones(x.shape, dtype=bool)
@@ -72,15 +73,17 @@ def calc_band(start, end):
 red = calc_band(600, 700)
 blue = calc_band(400, 500)
 green = calc_band(500, 600)
-imgStack = np.dstack([red, green, blue])
-logC = np.log10(imgStack / imgStack.max() + 1e-12)
-pl.imshow(np.clip((logC + 9) / 9, 0, 1))
 
-pl.show()
 
-r = np.arange(1, outSize // 2) * step
-ray = green[outSize // 2, outSize // 2 + 1:]
-u = C / r**2
-pl.loglog(r, ray)
-pl.loglog(r, u)
+
+theta = np.hypot(px, py) * da
+sun = theta < (6.957e8 / 1.496e11)
+sun = sun / sun.sum()
+red = fftconvolve(red, sun, mode="same")
+blue = fftconvolve(blue, sun, mode="same")
+green = fftconvolve(green, sun, mode="same")
+
+glare = np.dstack([red, green, blue]) * E * H / da**2
+
+pl.imshow(np.clip(glare, 0, 1) ** (1 / 2.2))
 pl.show()
