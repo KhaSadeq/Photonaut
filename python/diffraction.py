@@ -87,5 +87,15 @@ glare = np.dstack([red, green, blue]) * E * H / da**2
 phi = np.arctan2(py, px)
 glare = glare * (1 + 0.55 * np.cos(n * phi))[:, :, None]
 
+thetaMin = np.maximum(theta, 6.957e8 / 1.496e11)
+flat = glare * (thetaMin**2)[:, :, None]
+S = flat[theta > np.radians(2)].max()
+p = np.sqrt(np.clip(flat / S, 0, 1))
+fade = np.clip((np.radians(27.8) - theta) / np.radians(3), 0, 1)
+p = p * fade[:, :, None]
+print(S, S / (E * H))
+pl.imsave('web/public/glare7.png', p)
+
+
 pl.imshow(np.clip(glare, 0, 1) ** (1 / 2.2))
 pl.show()
