@@ -84,6 +84,8 @@ blue = fftconvolve(blue, sun, mode="same")
 green = fftconvolve(green, sun, mode="same")
 
 glare = np.dstack([red, green, blue]) * E * H / da**2
+phi = np.arctan2(py, px)
+glare = glare * (1 + 0.55 * np.cos(n * phi))[:, :, None]
 
 pl.imshow(np.clip(glare, 0, 1) ** (1 / 2.2))
 pl.show()
