@@ -15,8 +15,8 @@ export function createGlare(strength){
         vertexShader: `
         varying vec2 vPos;
         void main() {
-        vPos = position.xy;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            vPos = position.xy;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
         `,
         fragmentShader: `
@@ -24,12 +24,17 @@ export function createGlare(strength){
         uniform float strength;
         uniform float sunSize;
         void main() {
-        float theta = max(abs(vPos.x), sunSize);
-        float brightness = strength / (theta * theta);
-        if(abs(vPos.y) > sunSize){
-            brightness = 0.0;
-        }
-        gl_FragColor = vec4(vec3(brightness), 1.0);
+            float brightness = 0.0;
+            for (int k = 0; k < 3; k++){
+                float alpha = (float(k) * 3.14159265) / 3.0;
+                float along = vPos.x * cos(alpha) + vPos.y * sin(alpha);
+                float theta = max(abs(along), sunSize);
+                float across = -vPos.x * sin(alpha) + vPos.y * cos(alpha);
+                if( abs(across) < sunSize){
+                    brightness = brightness + (strength / (theta * theta));
+                }
+            }
+            gl_FragColor = vec4(vec3(brightness), 1.0);
         }
         `,
     })
