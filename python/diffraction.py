@@ -2,12 +2,13 @@ import numpy as np
 import matplotlib.pyplot as pl
 from scipy.ndimage import map_coordinates
 
-imgSize = 2048
+imgSize = 8192
 imgRad = 1.035e-3
 n = 7
 N = 10
 C = 0.007
-dx = 2e-6
+dx = 0.5e-6
+
 pixels = np.arange(-imgSize // 2, imgSize // 2) * dx
 x, y = np.meshgrid(pixels, pixels)
 randomDice = np.random.default_rng(0)
@@ -36,9 +37,14 @@ def calc_psf(radius, blades):
 
     i = (np.abs(fftA)**2) / (np.abs(fftA)**2).sum()
     return i
-pixelsp = np.arange(-imgSize // 2, imgSize // 2)
+outSize = 1600
+da = 550e-9 / (imgSize * dx)
+step = 2 * np.radians(27.8) / (outSize * da)
+pixelsp = np.arange(-outSize // 2, outSize // 2) * step
 psf550 = calc_psf(imgRad, n)
 px, py = np.meshgrid(pixelsp, pixelsp)
+
+
 
 def calc_band(start, end):
     total = 0
@@ -57,8 +63,8 @@ pl.imshow(np.clip((logC + 9) / 9, 0, 1))
 
 pl.show()
 
-r = np.arange(1, imgSize // 2)
-ray = green[imgSize // 2, imgSize // 2 + 1:]
+r = np.arange(1, outSize // 2) * step
+ray = green[outSize // 2, outSize // 2 + 1:]
 u = C / r**2
 pl.loglog(r, ray)
 pl.loglog(r, u)
