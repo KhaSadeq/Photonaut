@@ -4,7 +4,7 @@ import matplotlib.pyplot as pl
 imgSize = 2048
 imgRad = 1.035e-3
 n = 7
-N = 20
+N = 10
 C = 0.007
 dx = 2e-6
 pixels = np.arange(-imgSize // 2, imgSize // 2) * dx
@@ -13,6 +13,9 @@ randomDice = np.random.default_rng(0)
 bladeOffset = randomDice.normal(0, 0.012,n)
 bladeTilt = randomDice.normal(0, np.radians(0.8), n)
 bladeCurve = randomDice.uniform(4, 8, n)
+bladeRoughRdm = randomDice.normal(0, 3e-4, (n, 2000))
+bladeRough = np.cumsum(bladeRoughRdm, axis=1)
+edgePos = np.linspace(-1.3, 1.3, 2000)
 
 def calc_psf(radius, blades):
     aperture = np.ones(x.shape, dtype=bool)
@@ -25,7 +28,7 @@ def calc_psf(radius, blades):
         v = -x * np.sin(alpha) + y * np.cos(alpha)
         R = radius * (1 + d)
         B = R * bladeCurve[k]
-        aperture = aperture & (u <= R - v**2 / (2 * B))
+        aperture = aperture & (u <= R - v**2 / (2 * B) + radius * np.interp(v / radius, edgePos, bladeRough[k]))
 
 
     fftA = np.fft.fftshift(np.fft.fft2(aperture))
