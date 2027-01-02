@@ -12,7 +12,7 @@ x, y = np.meshgrid(pixels, pixels)
 randomDice = np.random.default_rng(0)
 bladeOffset = randomDice.normal(0, 0.012,n)
 bladeTilt = randomDice.normal(0, np.radians(0.8), n)
-
+bladeCurve = randomDice.uniform(4, 8, n)
 
 def calc_psf(radius, blades):
     aperture = np.ones(x.shape, dtype=bool)
@@ -20,7 +20,12 @@ def calc_psf(radius, blades):
         t = bladeTilt[k]	
         d = bladeOffset[k]	
         alpha = ((2 * np.pi) * k) / blades + t
-        aperture = aperture & (x * np.cos(alpha) + y * np.sin(alpha) <= radius * (1 + d))
+
+        u = x * np.cos(alpha) + y * np.sin(alpha)
+        v = -x * np.sin(alpha) + y * np.cos(alpha)
+        R = radius * (1 + d)
+        B = R * bladeCurve[k]
+        aperture = aperture & (u <= R - v**2 / (2 * B))
 
 
     fftA = np.fft.fftshift(np.fft.fft2(aperture))
@@ -47,8 +52,6 @@ pl.show()
 r = np.arange(1, imgSize // 2)
 ray = green[imgSize // 2, imgSize // 2 + 1:]
 u = C / r**2
-print(bladeOffset)
-print(np.degrees(bladeTilt))
 pl.loglog(r, ray)
 pl.loglog(r, u)
 pl.show()
