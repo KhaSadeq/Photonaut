@@ -31,7 +31,9 @@ export function createGlare(strength){
                 float theta = max(abs(along), sunSize);
                 float across = -vPos.x * sin(alpha) + vPos.y * cos(alpha);
                 if( abs(across) < sunSize){
-                    brightness = brightness + (strength / (theta * theta));
+                    float q = across / sunSize;
+                    float P = 1.273 * sqrt(1.0 - q * q);
+                    brightness = brightness + P * (strength / (theta * theta));
                 }
             }
             gl_FragColor = vec4(vec3(brightness), 1.0);
