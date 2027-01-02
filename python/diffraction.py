@@ -5,7 +5,7 @@ from scipy.signal import fftconvolve
 
 imgSize = 8192
 imgRad = 1.035e-3
-n = 7
+n = 9
 N = 10
 C = 0.007
 dx = 0.5e-6
@@ -94,7 +94,7 @@ p = np.sqrt(np.clip(flat / S, 0, 1))
 fade = np.clip((np.radians(27.8) - theta) / np.radians(3), 0, 1)
 p = p * fade[:, :, None]
 print(S, S / (E * H))
-pl.imsave('web/public/glare7.png', p)
+pl.imsave(f'web/public/glare7_{n}.png', p)
 
 
 pl.imshow(np.clip(glare, 0, 1) ** (1 / 2.2))
