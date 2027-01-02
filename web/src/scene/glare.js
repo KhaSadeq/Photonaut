@@ -36,6 +36,7 @@ export function createGlare(strength){
                     brightness = brightness + P * (strength / (theta * theta));
                 }
             }
+            brightness = min(brightness, 10000.0);
             gl_FragColor = vec4(vec3(brightness), 1.0);
         }
         `,

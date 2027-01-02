@@ -154,11 +154,15 @@ function measureBrightness(){
   orbitLineFromPoints.visible = false
   stars.visible = false
   satellite.userData.marker.visible = false
+  glare.visible = false
+
   renderer.setRenderTarget(miniImg)
   renderer.render(scene, camera)
   renderer.setRenderTarget(null)
+
   orbitLineFromPoints.visible = true
   stars.visible = true
+  glare.visible = true
   satellite.userData.marker.visible = !followOn  
   const pixels = new Float32Array(64 * 36 * 4);
   renderer.readRenderTargetPixels(miniImg, 0, 0, 64, 36, pixels)
@@ -204,7 +208,7 @@ function pressShowOrbitLine(){
 const D = calc_aperture_diameter(camera.fov, apertureDay)
 const w = calc_spike_width(D, WAVELENGTH_GREEN, 7)
 
-const glareStrength = calc_spike_luminance(1, w) * calc_exposure(evDay)
+const glareStrength = calc_spike_luminance(1, w)
 const glare = createGlare(glareStrength)
 
 
@@ -292,7 +296,8 @@ function animate(time){
   const toEarth = world.position.clone().sub(camera.position)
   const phi = sunVector.angleTo(toEarth)
   const glareVisibility = calc_sun_visibility(phi, toEarth.length())
-  glare.material.uniforms.strength.value = glareStrength * glareVisibility
+  const exposureGlare = hdrOn ? calc_exposure(evDay) : calc_exposure(ev)
+  glare.material.uniforms.strength.value = glareStrength * glareVisibility * exposureGlare
 
 
   stars.position.set(camera.position.x, camera.position.y, camera.position.z)
