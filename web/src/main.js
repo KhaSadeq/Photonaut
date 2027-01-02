@@ -200,7 +200,11 @@ let showOrbitLine = false
 function pressShowOrbitLine(){
   showOrbitLine = !showOrbitLine
 }
-const glare = createGlare()
+
+const D = calc_aperture_diameter(camera.fov, apertureDay)
+const w = calc_spike_width(D, WAVELENGTH_GREEN)
+
+const glare = createGlare(calc_spike_luminance(1, w) * calc_exposure(evDay))
 
 
 world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
@@ -309,11 +313,8 @@ function animate(time){
   orbitLineFromPoints.visible = showOrbitLine
   composer.render()
 }
-const D = calc_aperture_diameter(camera.fov, apertureDay)
-const w = calc_spike_width(D, WAVELENGTH_GREEN)
-const L = calc_spike_luminance(3 * Math.PI / 180, w)
-console.log(w, L)
-console.log(L * calc_exposure(evDay))
+
+
 window.addEventListener('keydown', onKey)
 renderer.setAnimationLoop(animate)
 

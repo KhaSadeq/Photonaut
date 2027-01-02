@@ -6,8 +6,9 @@ const atmosphereForm = new THREE.SphereGeometry((EARTH_RADIUS + ATMOSPHERE_HEIGH
 export function createAtmosphere(sunDirection){
     const atmosphereSurface = new THREE.ShaderMaterial({
         transparent: true,
-        uniforms: {sunDirection: {value: sunDirection}, 
-        brightness: {value: 1}},
+        uniforms: {
+            sunDirection: {value: sunDirection}, 
+            brightness: {value: 1}},
         depthWrite: false,
         vertexShader: `
         #include <common>
