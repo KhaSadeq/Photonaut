@@ -111,6 +111,9 @@ function onKey(event) {
   if (event.key === 'o'){
     pressShowOrbitLine()
   }
+  if (event.key === 'l'){
+    pressLens()
+  }
 }
 
 let brakeOn = false
@@ -120,7 +123,7 @@ function pressBrakes(){
 
 let followOn = false
 function pressSatellitefollow(){
-  followOn = !followO
+  followOn = !followOn
   if (followOn){
     orbitControls.minDistance = 0.5
     camera.position.set(2, 2, 2)
@@ -139,6 +142,11 @@ function pressHDR(){
   }else{
     updateExposure(ev, ev)
   }
+}
+
+function pressLens(){
+  lensIndex = (lensIndex + 1) % 3
+  glare.material.uniforms.starMap.value = glare.userData.starMaps[lenses[lensIndex]]
 }
 
 function updateExposure(ev, evStars){
@@ -208,8 +216,10 @@ function pressShowOrbitLine(){
 const D = calc_aperture_diameter(camera.fov, apertureDay)
 const w = calc_spike_width(D, WAVELENGTH_GREEN, 7)
 
-const glareStrength = SUN_ILLUMINANCE * GLARE_SCALE
-const glare = createGlare(glareStrength)
+const glare = createGlare(0)
+const lenses = [5, 7, 9]
+let lensIndex = 1
+
 
 
 world.add(orbitLineFromPoints, earth, atmosphere, satellite, sun)
@@ -297,6 +307,7 @@ function animate(time){
   const phi = sunVector.angleTo(toEarth)
   const glareVisibility = calc_sun_visibility(phi, toEarth.length())
   const exposureGlare = hdrOn ? calc_exposure(evDay) : calc_exposure(ev)
+  const glareStrength = SUN_ILLUMINANCE * GLARE_SCALE[lenses[lensIndex]]
   glare.material.uniforms.strength.value = glareStrength * glareVisibility * exposureGlare
 
 

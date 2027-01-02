@@ -4,9 +4,17 @@ import { SUN_DISTANCE, SUN_RADIUS } from '../physics/constants'
 
 export function createGlare(strength){
     const glareForm = new THREE.PlaneGeometry(2, 2)
-    const glarePng = new THREE.TextureLoader().load('glare7.png')
-    glarePng.generateMipmaps = false
-    glarePng.minFilter = THREE.LinearFilter
+
+    const starMaps = {}
+
+    for (const n of [5, 7, 9]){
+        starMaps[n] = new THREE.TextureLoader().load(`glare7_${n}.png`)
+        starMaps[n].generateMipmaps = false
+        starMaps[n].minFilter = THREE.LinearFilter
+    }
+
+
+
 
     const glareMaterial = new THREE.ShaderMaterial({
         transparent: true, 
@@ -16,7 +24,7 @@ export function createGlare(strength){
         uniforms: {
             strength: {value: strength}, 
             sunSize: {value: SUN_RADIUS / SUN_DISTANCE},
-            starMap: {value: glarePng}},
+            starMap: {value: starMaps[7]}},
         vertexShader: `
         varying vec2 vPos;
         void main() {
@@ -41,5 +49,7 @@ export function createGlare(strength){
         }
         `,
     })
-    return new THREE.Mesh(glareForm, glareMaterial)
+    const glare = new THREE.Mesh(glareForm, glareMaterial)
+    glare.userData.starMaps = starMaps
+    return glare
 }

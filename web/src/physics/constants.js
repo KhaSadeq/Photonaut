@@ -13,7 +13,7 @@ export const SUN_DISTANCE = 1.496e11
 export const SUN_TEMPERATURE = 5772 // Unit: K
 export const SUN_ILLUMINANCE = 133000 // Unit: Lux(lx)
 // Glare
-export const GLARE_SCALE = 0.000925
+export const GLARE_SCALE = {5: 0.001132, 7: 0.000925, 9: 0.000743}
 
 // Color 
 export const PLANCK = 6.62607015e-34 // Unit: J*s
